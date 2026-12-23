@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>保卫萝卜 · WiFi 双人对抗</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0b1220;--card:#151f32;--card2:#1c2942;--line:#2a3a57;
+  --text:#f1f5f9;--muted:#94a3b8;--accent:#fb923c;--ok:#10b981;
+  --danger:#f43f5e;--cyan:#38bdf8;--amber:#f59e0b;--purple:#a855f7;
+}
+body{
+  margin:0;padding:14px 12px 24px;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:radial-gradient(circle at top,#172542 0%,var(--bg) 60%);
+  color:var(--text);min-height:100vh;
+}
+.wrap{max-width:440px;margin:0 auto}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.title{font-size:19px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:#64748b;display:inline-block}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.dot.demo{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.st{background:var(--card2);border-radius:10px;padding:8px 4px}
+.st .lb{font-size:11px;color:var(--muted)}
+.st .val{font-size:18px;font-weight:800;margin-top:2px}
+.hpv{color:#fb7185}.tmv{color:#38bdf8}.gv{color:#fbbf24}.wv{color:#a7f3d0}
+.bar-hd{display:flex;justify-content:space-between;align-items:center;margin-top:11px;font-size:12px;color:var(--muted)}
+.bar-hd b{color:var(--cyan);font-size:14px}
+.bar{height:12px;background:#0f172a;border-radius:99px;overflow:hidden;margin-top:5px;border:1px solid var(--line)}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#38bdf8,#67e8f9);transition:width .25s ease}
+.hpbar{height:6px;margin-top:6px;background:#0f172a;border-radius:99px;overflow:hidden}
+.hpfill{height:100%;width:100%;background:linear-gradient(90deg,#e11d48,#fb7185);transition:width .25s ease}
+.banner{
+  margin-top:10px;padding:7px 10px;border-radius:9px;background:#0f172a;
+  font-size:12px;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center
+}
+.tag{font-weight:700;padding:2px 8px;border-radius:6px;font-size:11px;background:#1e293b;color:var(--accent)}
+.tag.win{background:rgba(16,185,129,.2);color:#34d399}
+.tag.lose{background:rgba(244,63,94,.2);color:#fb7185}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+button{
+  border:0;border-radius:11px;color:#fff;font-weight:700;cursor:pointer;
+  transition:transform .08s,opacity .15s,filter .15s;font-family:inherit
+}
+button:active{transform:scale(.97)}
+.ctrl{padding:11px 8px;font-size:14px;background:var(--card2);border:1px solid var(--line)}
+.ctrl.go{background:linear-gradient(135deg,#059669,#10b981);border:0}
+.ctrl.solo{background:linear-gradient(135deg,#334155,#475569);border:0}
+.sec-t{font-size:12px;color:var(--muted);margin:12px 2px 8px;display:flex;justify-content:space-between}
+.spawn{
+  width:100%;padding:14px 14px;margin-bottom:9px;text-align:left;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 4px 14px rgba(0,0,0,.22)
+}
+.spawn .name{font-size:16px;font-weight:800}
+.spawn .desc{font-size:12px;opacity:.88;margin-top:3px;font-weight:400}
+.spawn .cost{
+  background:rgba(0,0,0,.28);padding:6px 11px;border-radius:99px;
+  font-size:13px;font-weight:800;white-space:nowrap
+}
+.s0{background:linear-gradient(135deg,#be185d,#ec4899)}
+.s1{background:linear-gradient(135deg,#b45309,#f59e0b)}
+.s2{background:linear-gradient(135deg,#6d28d9,#9333ea)}
+.spawn.dis{opacity:.42;filter:grayscale(.35)}
+.toast{
+  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+  background:rgba(15,23,42,.95);border:1px solid var(--line);color:#fff;
+  padding:8px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;
+  transition:opacity .2s
+}
+.toast.show{opacity:1}
+.ft{text-align:center;font-size:11px;color:#64748b;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="title"><span class="dot" id="dot"></span>保卫萝卜 · 进攻端</div>
+    <span class="pill" id="net">连接中...</span>
+  </div>
+
+  <div class="card">
+    <div class="stats">
+      <div class="st"><div class="lb">萝卜血量</div><div class="val hpv" id="hp">10</div></div>
+      <div class="st"><div class="lb" id="tmlb">剩余时间</div><div class="val tmv" id="tm">90s</div></div>
+      <div class="st"><div class="lb">防守金币</div><div class="val gv" id="gd">200</div></div>
+      <div class="st"><div class="lb">波次/倍速</div><div class="val wv" id="wv">1·1x</div></div>
+    </div>
+    <div class="hpbar"><div class="hpfill" id="hpb"></div></div>
+
+    <div class="bar-hd">
+      <span>⚡ 进攻能量（自动恢复）</span>
+      <span><b id="en">40</b> / 100</span>
+    </div>
+    <div class="bar"><div class="fill" id="eb"></div></div>
+
+    <div class="banner">
+      <span id="msg">点击「开始 90s 对抗」发起对战</span>
+      <span class="tag" id="st">待机</span>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <button class="ctrl go" onclick="cmd('/m?v=1','已切换至 90s 双人对抗')">开始 90s 对抗</button>
+    <button class="ctrl solo" onclick="cmd('/m?v=0','已切回单机模式')">切回单机模式</button>
+  </div>
+  <div class="grid2">
+    <button class="ctrl" onclick="cmd('/p','已切换暂停/继续')">暂停 / 继续</button>
+    <button class="ctrl" onclick="cmd('/x','已切换游戏倍速')">切换 1× / 2× 倍速</button>
+  </div>
+
+  <div class="sec-t">
+    <span>消耗能量向开发板派怪</span>
+    <span id="kl">已击杀: 0</span>
+  </div>
+
+  <button class="spawn s0" id="b0" onclick="spawn(0,20,'普通怪')">
+    <div><div class="name">派 · 普通怪</div><div class="desc">均衡血量与移速，持续施压</div></div>
+    <span class="cost">20 能量</span>
+  </button>
+  <button class="spawn s1" id="b1" onclick="spawn(1,35,'敏捷怪')">
+    <div><div class="name">派 · 敏捷怪</div><div class="desc">1.6 倍高速突进，专克慢速大炮</div></div>
+    <span class="cost">35 能量</span>
+  </button>
+  <button class="spawn s2" id="b2" onclick="spawn(2,60,'重甲 Boss')">
+    <div><div class="name">派 · 重甲 Boss</div><div class="desc">高血量抗减速，碰萝卜扣重血</div></div>
+    <span class="cost">60 能量</span>
+  </button>
+
+  <div class="ft">ESP8266 SoftAP · 192.168.4.1 · STM32F103VE uC/OS-III</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var isDemo = (location.protocol === 'file:');
+var last = {m:0,st:0,hp:10,t:90,en:40,g:180,w:1,sp:1,k:0};
+var tt = null;
+
+function toast(s){
+  var el=document.getElementById('toast');
+  el.textContent=s;el.classList.add('show');
+  clearTimeout(tt);tt=setTimeout(function(){el.classList.remove('show')},1500);
+}
+
+function render(d){
+  last=d;
+  document.getElementById('hp').textContent=d.hp;
+  document.getElementById('hpb').style.width=Math.max(0,Math.min(100,d.hp*10))+'%';
+  document.getElementById('tmlb').textContent=d.m?'对抗倒计时':'单机波次';
+  document.getElementById('tm').textContent=d.m?(d.t+'s'):(d.w+'/10');
+  document.getElementById('gd').textContent=d.g;
+  document.getElementById('wv').textContent=d.w+'·'+(d.sp||1)+'x';
+  document.getElementById('en').textContent=d.en;
+  document.getElementById('eb').style.width=Math.max(0,Math.min(100,d.en))+'%';
+  document.getElementById('kl').textContent='防守方击杀: '+(d.k||0);
+
+  var stNames=['进行中','已暂停','防守方胜','进攻方胜'];
+  var stEl=document.getElementById('st');
+  stEl.textContent=stNames[d.st]||'运行中';
+  stEl.className='tag'+(d.st===2?' win':d.st===3?' lose':'');
+  document.getElementById('msg').textContent=d.m?'双人对抗中 · 点击下方派怪':'单机模式 · 点上方按钮开启对抗';
+
+  var can = (d.m===1 && d.st===0);
+  var costs=[20,35,60];
+  for(var i=0;i<3;i++){
+    var btn=document.getElementById('b'+i);
+    if(!can || d.en<costs[i]) btn.classList.add('dis');
+    else btn.classList.remove('dis');
+  }
+}
+
+function setOnline(ok){
+  var dot=document.getElementById('dot');
+  var net=document.getElementById('net');
+  if(isDemo){dot.className='dot demo';net.textContent='本地预览模式';return;}
+  dot.className=ok?'dot on':'dot';
+  net.textContent=ok?'WiFi 已连接':'等待开发板';
+}
+
+function demoCmd(u){
+  if(u==='/m?v=1'){last={m:1,st:0,hp:10,t:90,en:40,g:200,w:1,sp:1,k:0};}
+  else if(u==='/m?v=0'){last={m:0,st:0,hp:10,t:90,en:0,g:180,w:1,sp:1,k:0};}
+  else if(u==='/p'){if(last.st<2)last.st=last.st?0:1;}
+  else if(u==='/x'){last.sp=last.sp===1?2:1;}
+  else if(u.indexOf('/s?t=')===0){
+    var c=[20,35,60][+u.slice(5)]||20;
+    if(last.m===1&&last.st===0&&last.en>=c){last.en-=c;}
+  }
+  setOnline(true);render(last);
+}
+
+function cmd(u,tip){
+  if(isDemo){demoCmd(u);if(tip)toast(tip);return;}
+  var x=new XMLHttpRequest();
+  x.open('GET',u,true);
+  x.timeout=2500;
+  x.onload=function(){
+    if(x.status===200){
+      try{render(JSON.parse(x.responseText));setOnline(true);if(tip)toast(tip);}catch(e){}
+    }
+  };
+  x.onerror=x.ontimeout=function(){setOnline(false);};
+  x.send();
+}
+
+function spawn(t,cost,name){
+  if(last.m!==1){toast('请先点击「开始 90s 对抗」');return;}
+  if(last.st!==0){toast('当前非对战进行状态');return;}
+  if(last.en<cost){toast('能量不足（需要 '+cost+'）');return;}
+  cmd('/s?t='+t,'已派出 '+name+'！');
+}
+
+if(isDemo){
+  setOnline(true);render(last);
+  setInterval(function(){
+    if(last.m===1&&last.st===0){
+      if(last.en<100)last.en=Math.min(100,last.en+10);
+      if(last.t>0)last.t--; else last.st=2;
+      render(last);
+    }
+  },1000);
+}else{
+  cmd('/q');
+  setInterval(function(){cmd('/q')},1000);
+}
+</script>
+</body>
+</html>

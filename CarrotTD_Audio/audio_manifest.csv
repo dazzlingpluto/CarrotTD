@@ -1,0 +1,135 @@
+﻿编号,类别,中文检索名,原始文件名,时长（秒）,采样率（Hz）,声道数,原始路径,OGG 文件,MP3 文件
+1,背景音乐,主界面,BGMusic.ogg,64.836,44100,2,assets/Music/Main/BGMusic.ogg,OGG/01_bgm/01_BGMusic.ogg,MP3/01_bgm/01_BGMusic.mp3
+2,背景音乐,巨鲸出没与冬季,Whale.ogg,56.842,44100,2,assets/Music/Monsters/Whale.ogg,OGG/01_bgm/02_Whale.ogg,MP3/01_bgm/02_Whale.mp3
+3,背景音乐,通关音乐,Accomplish.ogg,30.198,44100,2,assets/Music/Main/Accomplish.ogg,OGG/01_bgm/03_Accomplish.ogg,MP3/01_bgm/03_Accomplish.mp3
+4,环境音,天际 · 风声与鸟鸣,BGMusic01.ogg,29.989,44100,2,assets/Music/Items/BGMusic01.ogg,OGG/02_ambient/01_BGMusic01.ogg,MP3/02_ambient/01_BGMusic01.mp3
+5,环境音,丛林 · 林间鸟鸣,BGMusic02.ogg,59.925,44100,2,assets/Music/Items/BGMusic02.ogg,OGG/02_ambient/02_BGMusic02.ogg,MP3/02_ambient/02_BGMusic02.mp3
+6,环境音,沙漠 · 风声与鸦鸣,BGMusic03.ogg,30.015,44100,2,assets/Music/Items/BGMusic03.ogg,OGG/02_ambient/03_BGMusic03.ogg,MP3/02_ambient/03_BGMusic03.mp3
+7,环境音,深海 · 水声与气泡,BGMusic06.ogg,31.06,44100,2,assets/Music/Items/BGMusic06.ogg,OGG/02_ambient/04_BGMusic06.ogg,MP3/02_ambient/04_BGMusic06.mp3
+8,环境音,远雷与雨声,BGMusic11.ogg,35.03,44100,2,assets/Music/Items/BGMusic11.ogg,OGG/02_ambient/05_BGMusic11.ogg,MP3/02_ambient/05_BGMusic11.mp3
+9,环境音,夜间虫鸣,BGMusic12.ogg,45.166,44100,2,assets/Music/Items/BGMusic12.ogg,OGG/02_ambient/06_BGMusic12.ogg,MP3/02_ambient/06_BGMusic12.mp3
+10,萝卜与建塔,萝卜叫声 01,carrot1.ogg,0.522,44100,2,assets/Music/Items/carrot1.ogg,OGG/03_carrot_build/01_carrot1.ogg,MP3/03_carrot_build/01_carrot1.mp3
+11,萝卜与建塔,萝卜叫声 02,carrot2.ogg,0.679,44100,2,assets/Music/Items/carrot2.ogg,OGG/03_carrot_build/02_carrot2.ogg,MP3/03_carrot_build/02_carrot2.mp3
+12,萝卜与建塔,萝卜叫声 03,carrot3.ogg,0.601,44100,2,assets/Music/Items/carrot3.ogg,OGG/03_carrot_build/03_carrot3.ogg,MP3/03_carrot_build/03_carrot3.mp3
+13,萝卜与建塔,建造炮塔,TowerBulid.ogg,1.123,44100,2,assets/Music/Items/TowerBulid.ogg,OGG/03_carrot_build/04_TowerBulid.ogg,MP3/03_carrot_build/04_TowerBulid.mp3
+14,萝卜与建塔,升级炮塔,TowerUpdata.ogg,1.385,44100,2,assets/Music/Items/TowerUpdata.ogg,OGG/03_carrot_build/05_TowerUpdata.ogg,MP3/03_carrot_build/05_TowerUpdata.mp3
+15,萝卜与建塔,出售炮塔,TowerSell.ogg,0.575,44100,2,assets/Music/Items/TowerSell.ogg,OGG/03_carrot_build/06_TowerSell.ogg,MP3/03_carrot_build/06_TowerSell.mp3
+16,萝卜与建塔,选中炮塔,TowerSelect.ogg,0.131,44100,2,assets/Music/Items/TowerSelect.ogg,OGG/03_carrot_build/07_TowerSelect.ogg,MP3/03_carrot_build/07_TowerSelect.mp3
+17,萝卜与建塔,取消选中炮塔,TowerDeselect.ogg,0.235,44100,2,assets/Music/Items/TowerDeselect.ogg,OGG/03_carrot_build/08_TowerDeselect.ogg,MP3/03_carrot_build/08_TowerDeselect.mp3
+18,炮塔,瓶子炮,Bottle.ogg,0.261,44100,2,assets/Music/Towers/Bottle.ogg,OGG/04_towers/01_Bottle.ogg,MP3/04_towers/01_Bottle.mp3
+19,炮塔,便便,Shit.ogg,0.862,44100,2,assets/Music/Towers/Shit.ogg,OGG/04_towers/02_Shit.ogg,MP3/04_towers/02_Shit.mp3
+20,炮塔,星星,Star.ogg,0.261,44100,2,assets/Music/Towers/Star.ogg,OGG/04_towers/03_Star.ogg,MP3/04_towers/03_Star.mp3
+21,炮塔,风扇,Fan.ogg,0.888,44100,2,assets/Music/Towers/Fan.ogg,OGG/04_towers/04_Fan.ogg,MP3/04_towers/04_Fan.mp3
+22,炮塔,减速星星,PStar.ogg,1.829,44100,2,assets/Music/Towers/PStar.ogg,OGG/04_towers/05_PStar.ogg,MP3/04_towers/05_PStar.mp3
+23,炮塔,魔法球,Ball.ogg,0.862,44100,2,assets/Music/Towers/Ball.ogg,OGG/04_towers/06_Ball.ogg,MP3/04_towers/06_Ball.mp3
+24,炮塔,太阳,Sun.ogg,0.94,44100,2,assets/Music/Towers/Sun.ogg,OGG/04_towers/07_Sun.ogg,MP3/04_towers/07_Sun.mp3
+25,炮塔,汽油瓶,FireBottle.ogg,0.888,44100,2,assets/Music/Towers/FireBottle.ogg,OGG/04_towers/08_FireBottle.ogg,MP3/04_towers/08_FireBottle.mp3
+26,炮塔,毒针,Pin.ogg,0.235,44100,2,assets/Music/Towers/Pin.ogg,OGG/04_towers/09_Pin.ogg,MP3/04_towers/09_Pin.mp3
+27,炮塔,玩具飞机,Plane.ogg,0.967,44100,2,assets/Music/Towers/Plane.ogg,OGG/04_towers/10_Plane.ogg,MP3/04_towers/10_Plane.mp3
+28,炮塔,多重箭,Arrow.ogg,0.34,44100,2,assets/Music/Towers/Arrow.ogg,OGG/04_towers/11_Arrow.ogg,MP3/04_towers/11_Arrow.mp3
+29,炮塔,火箭,Rocket.ogg,1.045,44100,2,assets/Music/Towers/Rocket.ogg,OGG/04_towers/12_Rocket.ogg,MP3/04_towers/12_Rocket.mp3
+30,炮塔,雪花,Snow.ogg,0.627,44100,2,assets/Music/Towers/Snow.ogg,OGG/04_towers/13_Snow.ogg,MP3/04_towers/13_Snow.mp3
+31,炮塔,鱼刺,Fish.ogg,0.104,44100,2,assets/Music/Towers/Fish.ogg,OGG/04_towers/14_Fish.ogg,MP3/04_towers/14_Fish.mp3
+32,炮塔,深海蘑菇,Mushroom.ogg,0.601,44100,2,assets/Music/Towers/Mushroom.ogg,OGG/04_towers/15_Mushroom.ogg,MP3/04_towers/15_Mushroom.mp3
+33,炮塔,船锚炸弹,Anchor.ogg,0.731,44100,2,assets/Music/Towers/Anchor.ogg,OGG/04_towers/16_Anchor.ogg,MP3/04_towers/16_Anchor.mp3
+34,炮塔,章鱼,Cuttle.ogg,0.496,44100,2,assets/Music/Towers/Cuttle.ogg,OGG/04_towers/17_Cuttle.ogg,MP3/04_towers/17_Cuttle.mp3
+35,炮塔,水晶,Buff.ogg,2.351,44100,2,assets/Music/Towers/Buff.ogg,OGG/04_towers/18_Buff.ogg,MP3/04_towers/18_Buff.mp3
+36,关卡与界面,开局倒计时,CountDown.ogg,0.627,44100,2,assets/Music/Items/CountDown.ogg,OGG/05_level_ui/01_CountDown.ogg,MP3/05_level_ui/01_CountDown.mp3
+37,关卡与界面,开始战斗,GO.ogg,1.437,44100,2,assets/Music/Items/GO.ogg,OGG/05_level_ui/02_GO.ogg,MP3/05_level_ui/02_GO.mp3
+38,关卡与界面,最后一波,Finalwave.ogg,1.019,44100,2,assets/Music/Items/Finalwave.ogg,OGG/05_level_ui/03_Finalwave.ogg,MP3/05_level_ui/03_Finalwave.mp3
+39,关卡与界面,完美过关,Perfect.ogg,3.396,44100,2,assets/Music/Items/Perfect.ogg,OGG/05_level_ui/04_Perfect.ogg,MP3/05_level_ui/04_Perfect.mp3
+40,关卡与界面,闯关失败,Lose.ogg,4.336,44100,2,assets/Music/Items/Lose.ogg,OGG/05_level_ui/05_Lose.ogg,MP3/05_level_ui/05_Lose.mp3
+41,关卡与界面,达成成就,Ach.ogg,2.534,44100,2,assets/Music/Items/Ach.ogg,OGG/05_level_ui/06_Ach.ogg,MP3/05_level_ui/06_Ach.mp3
+42,关卡与界面,解锁,Unlock.ogg,1.62,44100,2,assets/Music/Main/Unlock.ogg,OGG/05_level_ui/07_Unlock.ogg,MP3/05_level_ui/07_Unlock.mp3
+43,关卡与界面,主界面选择,Select.ogg,0.862,44100,2,assets/Music/Main/Select.ogg,OGG/05_level_ui/08_Select.ogg,MP3/05_level_ui/08_Select.mp3
+44,关卡与界面,菜单选择,MenuSelect.ogg,0.235,44100,2,assets/Music/Items/MenuSelect.ogg,OGG/05_level_ui/09_MenuSelect.ogg,MP3/05_level_ui/09_MenuSelect.mp3
+45,关卡与界面,选择无效,SelectFault.ogg,0.209,44100,2,assets/Music/Items/SelectFault.ogg,OGG/05_level_ui/10_SelectFault.ogg,MP3/05_level_ui/10_SelectFault.mp3
+46,关卡与界面,锁定攻击目标,ShootSelect.ogg,0.314,44100,2,assets/Music/Items/ShootSelect.ogg,OGG/05_level_ui/11_ShootSelect.ogg,MP3/05_level_ui/11_ShootSelect.mp3
+47,关卡与界面,清除道具,Object.ogg,0.679,44100,2,assets/Music/Items/Object.ogg,OGG/05_level_ui/12_Object.ogg,MP3/05_level_ui/12_Object.mp3
+48,关卡与界面,碰撞,Crash.ogg,0.314,44100,2,assets/Music/Items/Crash.ogg,OGG/05_level_ui/13_Crash.ogg,MP3/05_level_ui/13_Crash.mp3
+49,关卡与界面,攻击巨鲸,CutWhale.ogg,0.392,44100,2,assets/Music/Items/CutWhale.ogg,OGG/05_level_ui/14_CutWhale.ogg,MP3/05_level_ui/14_CutWhale.mp3
+50,关卡与界面,炸弹爆炸,bomb.ogg,1.463,44100,2,assets/Music/Items/bomb.ogg,OGG/05_level_ui/15_bomb.ogg,MP3/05_level_ui/15_bomb.mp3
+51,关卡与界面,时钟滴答,clock.ogg,1.306,44100,2,assets/Music/Items/clock.ogg,OGG/05_level_ui/16_clock.ogg,MP3/05_level_ui/16_clock.mp3
+52,关卡与界面,短促弹跳声,MC.ogg,0.366,44100,2,assets/Music/Items/MC.ogg,OGG/05_level_ui/17_MC.ogg,MP3/05_level_ui/17_MC.mp3
+53,怪物,大首领,BigBoss.ogg,0.575,44100,2,assets/Music/Monsters/BigBoss.ogg,OGG/06_monsters/01_BigBoss.ogg,MP3/06_monsters/01_BigBoss.mp3
+54,怪物,小首领,LittleBoss.ogg,0.47,44100,2,assets/Music/Monsters/LittleBoss.ogg,OGG/06_monsters/02_LittleBoss.ogg,MP3/06_monsters/02_LittleBoss.mp3
+55,怪物,怪物笑声,Bcm.ogg,1.567,44100,2,assets/Music/Monsters/Bcm.ogg,OGG/06_monsters/03_Bcm.ogg,MP3/06_monsters/03_Bcm.mp3
+56,怪物,天际 · 地面怪 111,Land111.ogg,0.261,44100,2,assets/Music/Monsters/Land111.ogg,OGG/06_monsters/04_Land111.ogg,MP3/06_monsters/04_Land111.mp3
+57,怪物,天际 · 地面怪 112,Land112.ogg,0.287,44100,2,assets/Music/Monsters/Land112.ogg,OGG/06_monsters/05_Land112.ogg,MP3/06_monsters/05_Land112.mp3
+58,怪物,天际 · 地面怪 113,Land113.ogg,0.81,44100,2,assets/Music/Monsters/Land113.ogg,OGG/06_monsters/06_Land113.ogg,MP3/06_monsters/06_Land113.mp3
+59,怪物,天际 · 地面怪 121,Land121.ogg,0.575,44100,2,assets/Music/Monsters/Land121.ogg,OGG/06_monsters/07_Land121.ogg,MP3/06_monsters/07_Land121.mp3
+60,怪物,天际 · 地面怪 122,Land122.ogg,0.261,44100,2,assets/Music/Monsters/Land122.ogg,OGG/06_monsters/08_Land122.ogg,MP3/06_monsters/08_Land122.mp3
+61,怪物,天际 · 地面怪 131,Land131.ogg,0.679,44100,2,assets/Music/Monsters/Land131.ogg,OGG/06_monsters/09_Land131.ogg,MP3/06_monsters/09_Land131.mp3
+62,怪物,天际 · 地面怪 132,Land132.ogg,0.836,44100,2,assets/Music/Monsters/Land132.ogg,OGG/06_monsters/10_Land132.ogg,MP3/06_monsters/10_Land132.mp3
+63,怪物,天际 · 地面怪 133,Land133.ogg,0.81,44100,2,assets/Music/Monsters/Land133.ogg,OGG/06_monsters/11_Land133.ogg,MP3/06_monsters/11_Land133.mp3
+64,怪物,天际 · 飞行怪 151,Fly151.ogg,0.47,44100,2,assets/Music/Monsters/Fly151.ogg,OGG/06_monsters/12_Fly151.ogg,MP3/06_monsters/12_Fly151.mp3
+65,怪物,天际 · 飞行怪 152,Fly152.ogg,0.366,44100,2,assets/Music/Monsters/Fly152.ogg,OGG/06_monsters/13_Fly152.ogg,MP3/06_monsters/13_Fly152.mp3
+66,怪物,天际 · 飞行怪 161,Fly161.ogg,0.34,44100,2,assets/Music/Monsters/Fly161.ogg,OGG/06_monsters/14_Fly161.ogg,MP3/06_monsters/14_Fly161.mp3
+67,怪物,天际 · 飞行怪 162,Fly162.ogg,0.392,44100,2,assets/Music/Monsters/Fly162.ogg,OGG/06_monsters/15_Fly162.ogg,MP3/06_monsters/15_Fly162.mp3
+68,怪物,天际 · 飞行怪 163,Fly163.ogg,0.627,44100,2,assets/Music/Monsters/Fly163.ogg,OGG/06_monsters/16_Fly163.ogg,MP3/06_monsters/16_Fly163.mp3
+69,怪物,天际 · 胖怪 141,Fat141.ogg,0.496,44100,2,assets/Music/Monsters/Fat141.ogg,OGG/06_monsters/17_Fat141.ogg,MP3/06_monsters/17_Fat141.mp3
+70,怪物,天际 · 胖怪 142,Fat142.ogg,0.47,44100,2,assets/Music/Monsters/Fat142.ogg,OGG/06_monsters/18_Fat142.ogg,MP3/06_monsters/18_Fat142.mp3
+71,怪物,天际 · 胖怪 143,Fat143.ogg,0.627,44100,2,assets/Music/Monsters/Fat143.ogg,OGG/06_monsters/19_Fat143.ogg,MP3/06_monsters/19_Fat143.mp3
+72,怪物,丛林 · 地面怪 211,Land211.ogg,0.601,44100,2,assets/Music/Monsters/Land211.ogg,OGG/06_monsters/20_Land211.ogg,MP3/06_monsters/20_Land211.mp3
+73,怪物,丛林 · 地面怪 221,Land221.ogg,0.366,44100,2,assets/Music/Monsters/Land221.ogg,OGG/06_monsters/21_Land221.ogg,MP3/06_monsters/21_Land221.mp3
+74,怪物,丛林 · 地面怪 222,Land222.ogg,0.862,44100,2,assets/Music/Monsters/Land222.ogg,OGG/06_monsters/22_Land222.ogg,MP3/06_monsters/22_Land222.mp3
+75,怪物,丛林 · 地面怪 231,Land231.ogg,0.314,44100,2,assets/Music/Monsters/Land231.ogg,OGG/06_monsters/23_Land231.ogg,MP3/06_monsters/23_Land231.mp3
+76,怪物,丛林 · 地面怪 232,Land232.ogg,1.228,44100,2,assets/Music/Monsters/Land232.ogg,OGG/06_monsters/24_Land232.ogg,MP3/06_monsters/24_Land232.mp3
+77,怪物,丛林 · 飞行怪 251,Fly251.ogg,0.47,44100,2,assets/Music/Monsters/Fly251.ogg,OGG/06_monsters/25_Fly251.ogg,MP3/06_monsters/25_Fly251.mp3
+78,怪物,丛林 · 飞行怪 252,Fly252.ogg,0.366,44100,2,assets/Music/Monsters/Fly252.ogg,OGG/06_monsters/26_Fly252.ogg,MP3/06_monsters/26_Fly252.mp3
+79,怪物,丛林 · 飞行怪 253,Fly253.ogg,0.549,44100,2,assets/Music/Monsters/Fly253.ogg,OGG/06_monsters/27_Fly253.ogg,MP3/06_monsters/27_Fly253.mp3
+80,怪物,丛林 · 飞行怪 261,Fly261.ogg,0.314,44100,2,assets/Music/Monsters/Fly261.ogg,OGG/06_monsters/28_Fly261.ogg,MP3/06_monsters/28_Fly261.mp3
+81,怪物,丛林 · 飞行怪 262,Fly262.ogg,0.522,44100,2,assets/Music/Monsters/Fly262.ogg,OGG/06_monsters/29_Fly262.ogg,MP3/06_monsters/29_Fly262.mp3
+82,怪物,丛林 · 飞行怪 263,Fly263.ogg,0.601,44100,2,assets/Music/Monsters/Fly263.ogg,OGG/06_monsters/30_Fly263.ogg,MP3/06_monsters/30_Fly263.mp3
+83,怪物,丛林 · 胖怪 241,Fat241.ogg,0.549,44100,2,assets/Music/Monsters/Fat241.ogg,OGG/06_monsters/31_Fat241.ogg,MP3/06_monsters/31_Fat241.mp3
+84,怪物,丛林 · 胖怪 242,Fat242.ogg,1.332,44100,2,assets/Music/Monsters/Fat242.ogg,OGG/06_monsters/32_Fat242.ogg,MP3/06_monsters/32_Fat242.mp3
+85,怪物,丛林 · 胖怪 243,Fat243.ogg,1.228,44100,2,assets/Music/Monsters/Fat243.ogg,OGG/06_monsters/33_Fat243.ogg,MP3/06_monsters/33_Fat243.mp3
+86,怪物,沙漠 · 地面怪 311,Land311.ogg,0.549,44100,2,assets/Music/Monsters/Land311.ogg,OGG/06_monsters/34_Land311.ogg,MP3/06_monsters/34_Land311.mp3
+87,怪物,沙漠 · 地面怪 312,Land312.ogg,0.549,44100,2,assets/Music/Monsters/Land312.ogg,OGG/06_monsters/35_Land312.ogg,MP3/06_monsters/35_Land312.mp3
+88,怪物,沙漠 · 地面怪 321,Land321.ogg,0.418,44100,2,assets/Music/Monsters/Land321.ogg,OGG/06_monsters/36_Land321.ogg,MP3/06_monsters/36_Land321.mp3
+89,怪物,沙漠 · 地面怪 322,Land322.ogg,0.888,44100,2,assets/Music/Monsters/Land322.ogg,OGG/06_monsters/37_Land322.ogg,MP3/06_monsters/37_Land322.mp3
+90,怪物,沙漠 · 地面怪 323,Land323.ogg,0.444,44100,2,assets/Music/Monsters/Land323.ogg,OGG/06_monsters/38_Land323.ogg,MP3/06_monsters/38_Land323.mp3
+91,怪物,沙漠 · 地面怪 331,Land331.ogg,0.47,44100,2,assets/Music/Monsters/Land331.ogg,OGG/06_monsters/39_Land331.ogg,MP3/06_monsters/39_Land331.mp3
+92,怪物,沙漠 · 地面怪 332,Land332.ogg,0.679,44100,2,assets/Music/Monsters/Land332.ogg,OGG/06_monsters/40_Land332.ogg,MP3/06_monsters/40_Land332.mp3
+93,怪物,沙漠 · 地面怪 333,Land333.ogg,0.418,44100,2,assets/Music/Monsters/Land333.ogg,OGG/06_monsters/41_Land333.ogg,MP3/06_monsters/41_Land333.mp3
+94,怪物,沙漠 · 飞行怪 351,Fly351.ogg,0.366,44100,2,assets/Music/Monsters/Fly351.ogg,OGG/06_monsters/42_Fly351.ogg,MP3/06_monsters/42_Fly351.mp3
+95,怪物,沙漠 · 飞行怪 352,Fly352.ogg,0.758,44100,2,assets/Music/Monsters/Fly352.ogg,OGG/06_monsters/43_Fly352.ogg,MP3/06_monsters/43_Fly352.mp3
+96,怪物,沙漠 · 飞行怪 361,Fly361.ogg,0.392,44100,2,assets/Music/Monsters/Fly361.ogg,OGG/06_monsters/44_Fly361.ogg,MP3/06_monsters/44_Fly361.mp3
+97,怪物,沙漠 · 飞行怪 362,Fly362.ogg,0.496,44100,2,assets/Music/Monsters/Fly362.ogg,OGG/06_monsters/45_Fly362.ogg,MP3/06_monsters/45_Fly362.mp3
+98,怪物,沙漠 · 飞行怪 363,Fly363.ogg,0.601,44100,2,assets/Music/Monsters/Fly363.ogg,OGG/06_monsters/46_Fly363.ogg,MP3/06_monsters/46_Fly363.mp3
+99,怪物,沙漠 · 胖怪 341,Fat341.ogg,0.914,44100,2,assets/Music/Monsters/Fat341.ogg,OGG/06_monsters/47_Fat341.ogg,MP3/06_monsters/47_Fat341.mp3
+100,怪物,沙漠 · 胖怪 342,Fat342.ogg,0.862,44100,2,assets/Music/Monsters/Fat342.ogg,OGG/06_monsters/48_Fat342.ogg,MP3/06_monsters/48_Fat342.mp3
+101,怪物,沙漠 · 胖怪 343,Fat343.ogg,0.967,44100,2,assets/Music/Monsters/Fat343.ogg,OGG/06_monsters/49_Fat343.ogg,MP3/06_monsters/49_Fat343.mp3
+102,怪物,深海 · 地面怪 611,Land611.ogg,0.575,44100,2,assets/Music/Monsters/Land611.ogg,OGG/06_monsters/50_Land611.ogg,MP3/06_monsters/50_Land611.mp3
+103,怪物,深海 · 地面怪 612,Land612.ogg,0.183,44100,2,assets/Music/Monsters/Land612.ogg,OGG/06_monsters/51_Land612.ogg,MP3/06_monsters/51_Land612.mp3
+104,怪物,深海 · 地面怪 613,Land613.ogg,0.601,44100,2,assets/Music/Monsters/Land613.ogg,OGG/06_monsters/52_Land613.ogg,MP3/06_monsters/52_Land613.mp3
+105,怪物,深海 · 地面怪 621,Land621.ogg,0.209,44100,2,assets/Music/Monsters/Land621.ogg,OGG/06_monsters/53_Land621.ogg,MP3/06_monsters/53_Land621.mp3
+106,怪物,深海 · 地面怪 622,Land622.ogg,0.496,44100,2,assets/Music/Monsters/Land622.ogg,OGG/06_monsters/54_Land622.ogg,MP3/06_monsters/54_Land622.mp3
+107,怪物,深海 · 地面怪 623,Land623.ogg,0.314,44100,2,assets/Music/Monsters/Land623.ogg,OGG/06_monsters/55_Land623.ogg,MP3/06_monsters/55_Land623.mp3
+108,怪物,深海 · 地面怪 631,Land631.ogg,0.314,44100,2,assets/Music/Monsters/Land631.ogg,OGG/06_monsters/56_Land631.ogg,MP3/06_monsters/56_Land631.mp3
+109,怪物,深海 · 地面怪 632,Land632.ogg,0.549,44100,1,assets/Music/Monsters/Land632.ogg,OGG/06_monsters/57_Land632.ogg,MP3/06_monsters/57_Land632.mp3
+110,怪物,深海 · 地面怪 633,Land633.ogg,0.314,44100,1,assets/Music/Monsters/Land633.ogg,OGG/06_monsters/58_Land633.ogg,MP3/06_monsters/58_Land633.mp3
+111,怪物,深海 · 飞行怪 651,Fly651.ogg,0.444,44100,2,assets/Music/Monsters/Fly651.ogg,OGG/06_monsters/59_Fly651.ogg,MP3/06_monsters/59_Fly651.mp3
+112,怪物,深海 · 飞行怪 652,Fly652.ogg,0.496,44100,2,assets/Music/Monsters/Fly652.ogg,OGG/06_monsters/60_Fly652.ogg,MP3/06_monsters/60_Fly652.mp3
+113,怪物,深海 · 飞行怪 653,Fly653.ogg,0.47,44100,2,assets/Music/Monsters/Fly653.ogg,OGG/06_monsters/61_Fly653.ogg,MP3/06_monsters/61_Fly653.mp3
+114,怪物,深海 · 飞行怪 661,Fly661.ogg,0.34,44100,2,assets/Music/Monsters/Fly661.ogg,OGG/06_monsters/62_Fly661.ogg,MP3/06_monsters/62_Fly661.mp3
+115,怪物,深海 · 飞行怪 662,Fly662.ogg,0.47,44100,2,assets/Music/Monsters/Fly662.ogg,OGG/06_monsters/63_Fly662.ogg,MP3/06_monsters/63_Fly662.mp3
+116,怪物,深海 · 飞行怪 663,Fly663.ogg,0.522,44100,2,assets/Music/Monsters/Fly663.ogg,OGG/06_monsters/64_Fly663.ogg,MP3/06_monsters/64_Fly663.mp3
+117,怪物,深海 · 胖怪 641,Fat641.ogg,0.784,44100,2,assets/Music/Monsters/Fat641.ogg,OGG/06_monsters/65_Fat641.ogg,MP3/06_monsters/65_Fat641.mp3
+118,怪物,深海 · 胖怪 642,Fat642.ogg,0.418,44100,2,assets/Music/Monsters/Fat642.ogg,OGG/06_monsters/66_Fat642.ogg,MP3/06_monsters/66_Fat642.mp3
+119,怪物,深海 · 胖怪 643,Fat643.ogg,0.392,44100,2,assets/Music/Monsters/Fat643.ogg,OGG/06_monsters/67_Fat643.ogg,MP3/06_monsters/67_Fat643.mp3
+120,怪物窝,购买物品,BuyItem.ogg,0.731,44100,2,assets/Music/Feeds/BuyItem.ogg,OGG/07_monster_nest/01_BuyItem.ogg,MP3/07_monster_nest/01_BuyItem.mp3
+121,怪物窝,喂食 01,Feed01.ogg,1.463,44100,2,assets/Music/Feeds/Feed01.ogg,OGG/07_monster_nest/02_Feed01.ogg,MP3/07_monster_nest/02_Feed01.mp3
+122,怪物窝,喂食 02,Feed02.ogg,0.601,44100,2,assets/Music/Feeds/Feed02.ogg,OGG/07_monster_nest/03_Feed02.ogg,MP3/07_monster_nest/03_Feed02.mp3
+123,怪物窝,礼盒 01,GiftBox01.ogg,1.593,44100,2,assets/Music/Feeds/GiftBox01.ogg,OGG/07_monster_nest/04_GiftBox01.ogg,MP3/07_monster_nest/04_GiftBox01.mp3
+124,怪物窝,礼盒 02,GiftBox02.ogg,1.228,44100,2,assets/Music/Feeds/GiftBox02.ogg,OGG/07_monster_nest/05_GiftBox02.ogg,MP3/07_monster_nest/05_GiftBox02.mp3
+125,怪物窝,礼盒 03,GiftBox03.ogg,0.209,44100,2,assets/Music/Feeds/GiftBox03.ogg,OGG/07_monster_nest/06_GiftBox03.ogg,MP3/07_monster_nest/06_GiftBox03.mp3
+126,怪物窝,宠物变化 01,PetChange01.ogg,0.836,44100,2,assets/Music/Feeds/PetChange01.ogg,OGG/07_monster_nest/07_PetChange01.ogg,MP3/07_monster_nest/07_PetChange01.mp3
+127,怪物窝,宠物变化 02,PetChange02.ogg,2.194,44100,2,assets/Music/Feeds/PetChange02.ogg,OGG/07_monster_nest/08_PetChange02.ogg,MP3/07_monster_nest/08_PetChange02.mp3
+128,怪物窝,宠物音效 00,PetSound00.ogg,1.019,44100,2,assets/Music/Feeds/PetSound00.ogg,OGG/07_monster_nest/09_PetSound00.ogg,MP3/07_monster_nest/09_PetSound00.mp3
+129,怪物窝,宠物音效 01,PetSound01.ogg,1.411,44100,2,assets/Music/Feeds/PetSound01.ogg,OGG/07_monster_nest/10_PetSound01.ogg,MP3/07_monster_nest/10_PetSound01.mp3
+130,怪物窝,宠物音效 02,PetSound02.ogg,1.019,44100,2,assets/Music/Feeds/PetSound02.ogg,OGG/07_monster_nest/11_PetSound02.ogg,MP3/07_monster_nest/11_PetSound02.mp3
+131,怪物窝,宠物音效 03,PetSound03.ogg,0.575,44100,2,assets/Music/Feeds/PetSound03.ogg,OGG/07_monster_nest/12_PetSound03.ogg,MP3/07_monster_nest/12_PetSound03.mp3
+132,怪物窝,宠物音效 10,PetSound10.ogg,0.81,44100,2,assets/Music/Feeds/PetSound10.ogg,OGG/07_monster_nest/13_PetSound10.ogg,MP3/07_monster_nest/13_PetSound10.mp3
+133,怪物窝,宠物音效 11,PetSound11.ogg,0.287,44100,2,assets/Music/Feeds/PetSound11.ogg,OGG/07_monster_nest/14_PetSound11.ogg,MP3/07_monster_nest/14_PetSound11.mp3
+134,怪物窝,宠物音效 12,PetSound12.ogg,0.522,44100,2,assets/Music/Feeds/PetSound12.ogg,OGG/07_monster_nest/15_PetSound12.ogg,MP3/07_monster_nest/15_PetSound12.mp3

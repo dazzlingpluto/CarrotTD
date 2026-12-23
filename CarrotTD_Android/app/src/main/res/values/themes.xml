@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CarrotTD" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/sky_top</item>
+        <item name="colorPrimaryVariant">@color/sky_cyan</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">@color/carrot_orange</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="android:statusBarColor">@color/sky_top</item>
+        <item name="android:navigationBarColor">@color/sky_bottom</item>
+        <item name="android:windowBackground">@color/sky_bottom</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="Theme.CarrotTD.BottomSheet" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.CarrotTD.BottomSheet</item>
+    </style>
+
+    <style name="Widget.CarrotTD.BottomSheet" parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="backgroundTint">@android:color/transparent</item>
+    </style>
+</resources>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1160" viewBox="39 68 1160 1160" role="img" aria-label="dazzlingpluto">
+<title>dazzlingpluto</title>
+<defs>
+<clipPath id="dp-sky-shape" clipPathUnits="userSpaceOnUse"><path clip-rule="evenodd" fill-rule="evenodd" d="M564 226H711L523.8 876C474 928 405 960 329 960C194 960 94 858 94 724C94 574 216 447 368 447C414 447 455 458 490.8 480ZM367 519C361 630 410 686 522 696C409 705 345 762 326 873C332 763 283 706 170 696C284 686 347 630 367 519ZM674 464H788L782 485C823 460 864 447 910 447C1046 447 1144 551 1144 686C1144 835 1022 960 868 960C799 960 740 935 698 893L647 1070H499.5ZM1013 703A142 142 0 1 1 729 703A142 142 0 1 1 1013 703Z"/></clipPath>
+<linearGradient id="dp-sky-0" gradientUnits="userSpaceOnUse" x1="470" y1="257" x2="623" y2="1065"><stop offset="0" stop-color="#39C7FB"/><stop offset="0.38" stop-color="#2CC1FD"/><stop offset="0.58" stop-color="#34ABFF"/><stop offset="0.84" stop-color="#498EFF"/><stop offset="1" stop-color="#3A72FF"/></linearGradient>
+<radialGradient id="dp-sky-1" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(184 463) rotate(-34) scale(480 380)"><stop offset="0" stop-color="#8BF8D6"/><stop offset="0.18" stop-color="#83F5DD" stop-opacity="0.99"/><stop offset="0.5" stop-color="#59DBEB" stop-opacity="0.82"/><stop offset="0.75" stop-color="#4BD6F8" stop-opacity="0.4"/><stop offset="1" stop-color="#52D7FA" stop-opacity="0"/></radialGradient>
+<radialGradient id="dp-sky-2" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(980 410) rotate(21) scale(420 345)"><stop offset="0" stop-color="#B2EDFF"/><stop offset="0.28" stop-color="#9CE2FF" stop-opacity="0.96"/><stop offset="0.54" stop-color="#95D9FF" stop-opacity="0.75"/><stop offset="0.82" stop-color="#78D9FF" stop-opacity="0.34"/><stop offset="1" stop-color="#66CBFF" stop-opacity="0"/></radialGradient>
+<radialGradient id="dp-sky-3" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(1130 862) rotate(-46) scale(419 397)"><stop offset="0" stop-color="#B598FF"/><stop offset="0.2" stop-color="#AB99FF" stop-opacity="0.98"/><stop offset="0.48" stop-color="#999FFF" stop-opacity="0.8"/><stop offset="0.81" stop-color="#799EFF" stop-opacity="0.26"/><stop offset="1" stop-color="#6D9CFF" stop-opacity="0"/></radialGradient>
+<radialGradient id="dp-sky-4" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(133 920) rotate(0) scale(296 340)"><stop offset="0" stop-color="#14CDFF" stop-opacity="0.62"/><stop offset="0.52" stop-color="#31CCFF" stop-opacity="0.34"/><stop offset="1" stop-color="#2FCBFF" stop-opacity="0"/></radialGradient>
+</defs>
+<g clip-path="url(#dp-sky-shape)">
+<rect x="80" y="205" width="1080" height="880" fill="url(#dp-sky-0)"/>
+<rect x="80" y="205" width="1080" height="880" fill="url(#dp-sky-1)"/>
+<rect x="80" y="205" width="1080" height="880" fill="url(#dp-sky-2)"/>
+<rect x="80" y="205" width="1080" height="880" fill="url(#dp-sky-3)"/>
+<rect x="80" y="205" width="1080" height="880" fill="url(#dp-sky-4)"/>
+</g>
+<g transform="translate(871 703)"><circle cx="0" cy="0" r="124" fill="#A1DFFE"/><path fill="#62C0F1" d="M-121.290 -25.781C-107 -17 -94 -35 -82 -27C-69 -19 -88 -10 -73 -2C-53 7 -54 26 -75 30C-100 33 -91 52 -111.450 54.358A124 124 0 0 1 -121.290 -25.781ZM-99.031 74.625C-85 61 -68 89 -50 63C-36 42 -17 48 -6 68C13 102 33 77 62.000 107.387A124 124 0 0 1 -99.031 74.625Z"/><path fill="#F2FBFF" d="M43 -38C18 -67 -28 -53 -33 -15C-40 40 36 54 48 102C57 72 108 40 112 -3C116 -52 72 -71 43 -38Z"/></g>
+</svg>

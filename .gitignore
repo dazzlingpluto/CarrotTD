@@ -1,0 +1,30 @@
+# Android / Gradle
+CarrotTD_Android/.gradle/
+CarrotTD_Android/.kotlin/
+CarrotTD_Android/app/build/
+CarrotTD_Android/build/
+CarrotTD_Android/local.properties
+CarrotTD_Android/.idea/
+CarrotTD_Android/*.iml
+
+# Exclude older Android APKs (keep CarrotTD_Remote_v1.3.apk)
+CarrotTD_Android/CarrotTD_Remote_v1.1.apk
+CarrotTD_Android/CarrotTD_Remote_v1.2.apk
+
+# Keil MDK-ARM build outputs
+CarrotTD_F103VE/Project/RVMDK/Objects/
+CarrotTD_F103VE/Project/RVMDK/Listings/
+CarrotTD_F103VE/Project/RVMDK/DebugConfig/
+*.uvguix.*
+*.scvd
+*.bak
+JLinkLog.txt
+
+# Python
+__pycache__/
+*.py[cod]
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
