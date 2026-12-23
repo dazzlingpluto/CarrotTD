@@ -1,169 +1,188 @@
-# 简化版《保卫萝卜》（CarrotTD-uCOSIII）技术方案文档
+<div align="center">
 
-> 基于 **野火 STM32F103VET6 指南者开发板** 与 **uC/OS-III 实时操作系统** 的嵌入式塔防游戏，支持 **3.2 寸电阻触控屏**、**板载有源蜂鸣器音效** 及 **ESP8266 手机浏览器双人对抗（WiFi + Web）**。
+# CarrotTD
 
----
+**基于 STM32F103VET6 与 uC/OS-III 的嵌入式塔防游戏，支持 I2S 数字音频与手机端（蓝牙 SPP / BLE / WiFi）双人对抗。**
 
-## 1. 项目概述与大作业需求对照
+![MCU](https://img.shields.io/badge/MCU-STM32F103VET6%2072MHz-03234B?style=flat-square&logo=stmicroelectronics)
+![RTOS](https://img.shields.io/badge/RTOS-uC%2FOS--III-1F6FEB?style=flat-square)
+![Compiler](https://img.shields.io/badge/Keil-ARMCC%20V5.06-0091BD?style=flat-square)
+![Audio](https://img.shields.io/badge/Audio-MAX98357A%20I2S%20ADPCM-F97316?style=flat-square)
+![Android](https://img.shields.io/badge/Android-Kotlin%20%2B%20Material-3DDC84?style=flat-square&logo=android&logoColor=white)
+![Multiplayer](https://img.shields.io/badge/1v1-BT%20SPP%2FBLE%20%2B%20WiFi-8B5CF6?style=flat-square)
 
-本工程以现有可运行底座 [uCOSIII_Marquee_F103VE](file:///d:/project/yehuo/uCOSIII_Marquee_F103VE)（uC/OS-III V3.01.2，1000Hz 系统节拍）为基础，整合 [EmWin_Buzzer_F103VE](file:///d:/project/yehuo/EmWin_Buzzer_F103VE) 中的 ILI9341 LCD、XPT2046 触摸与蜂鸣器 BSP，构建低内存、高实时性的简化版《保卫萝卜》。
+[特性一览](#-核心特性) · [系统架构](#-系统架构) · [硬件接线](#-硬件平台与接线) · [快速上手](#-快速上手) · [目录结构](#-仓库目录结构) · [通信协议](#-双人对抗通信协议)
 
-| 课程要求 | 本方案实现 | 对应模块 / 工程依据 |
-|---|---|---|
-| 基于 LCD 屏的游戏 | 3.2 寸 ILI9341（320×240 横屏），网格局部脏块刷新 | `bsp_ili9341_lcd.c/h`、局部渲染引擎 |
-| 基于 uC/OS-III | 7 个应用任务 + 队列 / 互斥量 / 信号量 / 事件标志 / 软件定时器 / StatTask | `uCOSIII_Marquee_F103VE`（`OS_CFG_PRIO_MAX=32`） |
-| 拓展项（至少一项） | **WiFi + Web 手机对抗端**（ESP8266 SoftAP + 手机浏览器派怪）+ **蜂鸣器音效** | 板载 ESP8266（USART3）+ 板载蜂鸣器（PA8） |
-| 可选加分项 | AT24C02 掉电保存最高波次 / 触摸校准参数；CPU 占用与 FPS 实时监控 | 板载 AT24C02（I2C）+ `OSStatTaskCPUUsage` |
+<br/>
 
----
+<img src="CarrotTD_Art/sky_ui_map_towers/01_sky_map/04_level1_scene_preview.png" alt="CarrotTD Sky Level Preview" width="680"/>
 
-## 2. 硬件资源与引脚规划
-
-主控为 **STM32F103VET6**（ARM Cortex-M3，72MHz，512KB Flash，64KB SRAM）。以下引脚均已对照工程源码与《指南者硬件规格书》核对：
-
-| 外设模块 | 接口 / 总线 | 关键引脚与地址 | 说明与跳帽要求 |
-|---|---|---|---|
-| **TFT-LCD（3.2" ILI9341）** | FSMC 并口（Bank1 NORSRAM1） | CMD `0x60000000` / DATA `0x60020000`<br>CS=`PD7`, DC(A16)=`PD11`, WR=`PD5`, RD=`PD4`, RST=`PE1`, BK=`PD12`, `D0~D15` | 采用 320×240 横屏扫描方向，FSMC 直接写像素 |
-| **电阻触摸（XPT2046）** | 模拟 SPI | CS=`PD13`, CLK=`PE0`, MOSI=`PE2`, MISO=`PE3`, INT=`PE4`（低有效） | 定时轮询 `INT` 引脚 + 均值滤波去抖 + 4 点校准映射 |
-| **板载 WiFi（ESP8266）** | USART3（AT 指令） | `PB10`（TX3）↔ `URX`，`PB11`（RX3）↔ `UTX`（Flash 512KB） | **需短接底板右上侧跳帽**；保留出厂 AT 固件，勿刷大体积固件 |
-| **有源蜂鸣器** | GPIO 推挽输出 | `PA8`（高电平响，`BEEP(ON/OFF)`） | **需确认蜂鸣器跳帽接通**；内部自带振荡器，通过时长/节奏区分音效 |
-| **用户按键** | GPIO 输入 | `KEY1`=`PA0`、`KEY2`=`PC13`（按下为高电平） | 用于游戏暂停/继续、1×/2× 倍速、单机/对抗模式切换 |
-| **RGB 状态灯** | GPIO 输出 | 红 `PB5`、绿 `PB0`、蓝 `PB1`（低电平点亮） | 绿灯=系统心跳，蓝灯=WiFi 客户端在线，红灯=萝卜受击告警 |
-| **串口 / 存储（可选）** | USART1 / I2C1 | CH340 调试串口 `PA9/PA10`；EEPROM `AT24C02`（256B） | 调试期输出任务栈与帧率；掉电保存触摸校准与历史最佳成绩 |
+</div>
 
 ---
 
-## 3. 游戏设计与 320×240 横屏布局
+## ✨ 核心特性
 
-屏幕按 **320×240** 横屏划分为三个固定功能区，中部地图采用 **`10×6` 格子（每格 `32×32` px）**，确保手指或触控笔在电阻屏上的点击命中率。
+- **双模式塔防玩法**：支持 **10 波单机闯关** 与 **90 秒 1v1 双人对抗**（手机端积攒上限 100 的进攻能量并实时派怪）；内置 3 种防御塔（瓶子炮 / 冰冻星 / 大炮台，上限 20 座）、3 种怪物（普通 20 / 敏捷 35 / 重甲 Boss 60 能量，上限 16 只）、5 类可清除场景障碍（小云 / 大云 / 星球 / 彩虹 / 气球），并附带可跳过的 4 步交互新手引导与 `3-2-1-GO!` 开局倒计时徽章。
+- **低内存脏格渲染引擎**：在无整屏帧缓冲（64 KB SRAM）的约束下，采用 `320×240` 横屏布局（`24 px` 顶部 HUD + `10×6` 可玩 `32×32` 网格 + `24 px` 底部装饰云边），配合 **2 KB 单瓦片缓冲局部脏格刷新**、浮动式建塔/升级/拆除菜单与 `52×60` 动态血量表情萝卜，降低闪烁并保持流畅帧率。
+- **I2S 数字音频 + W25Q64 外置 BGM**：基于 `MAX98357A`（`I2S2` + DMA 双缓冲，`11,025 Hz`，每半缓冲 256 立体声帧）实现混音播放；内置 **17 段 4-bit IMA-ADPCM 音效** 于片内 Flash，并将 **3 首完整 BGM**（主界面 / 战斗 / 胜利）打包存储于板载 8 MB `W25Q64` 高 4 MB 分区（`0x00400000`，IEEE CRC32 校验）。同时保留 `PA8` 有源蜂鸣器 BSP 驱动。
+- **三通道手机端 / 网页端对抗**：板端触屏防守，手机端通过原生 Android APP（[`CarrotTD_Android/`](CarrotTD_Android/README.md)）接入 **蓝牙 SPP**（低延迟）、**蓝牙 BLE 5.0**（免配对）或 **WiFi 热点**（ESP8266 SoftAP）；也可免安装直接用手机浏览器访问 `http://192.168.4.1`（[`CarrotTD_Web/`](CarrotTD_Web/index.html)）。
+- **零动态内存 RTOS 架构**：基于 uC/OS-III 划分 8 个静态任务，全部对象池（塔 20 / 怪 16 / 子弹 24 / 特效 8 / 障碍 8）均静态分配，并提供 1 Hz CPU 占用率与 FPS 实时监控。
 
-```text
-+------------------------------------------------------------------+
-| 金币:180   波次:03/10   萝卜HP:10   [单机/WIFI]  FPS:30  CPU:24% |  24px (顶部 HUD)
-+----+----+----+----+----+----+----+----+----+----+----------------+
-| 起 | 路 | 路 | 空 | 空 | 空 | 路 | 路 | 路 | 终 |                |
-+----+----+----+----+----+----+----+----+----+----+                |
-| 空 | 空 | 路 | 空 | 路 | 路 | 路 | 空 | 路 | 空 |  10×6 网格地图  |  192px (6×32px)
-+----+----+----+----+----+----+----+----+----+----+  (320×192 px)  |
-| 空 | 空 | 路 | 路 | 路 | 空 | 空 | 空 | 路 | 萝 |                |
-+----+----+----+----+----+----+----+----+----+----+----------------+
-| [选中格状态]  [+瓶子50] [+冰星70] [+大炮100]  [升级] [拆除] [2x]  |  24px (底部操作栏)
-+------------------------------------------------------------------+
-```
+<details>
+<summary>展开查看炮塔与萝卜血量状态美术资源</summary>
 
-### 核心玩法与对象池规模（静态可控）
+<br/>
 
-- **地图与波次**：1 张固定 S 形路径地图（约 22 格路径，其余约 38 格空地可建塔）。单机模式内置 **10 波** 预设怪群；WiFi 对抗模式由手机端接管派怪。
-- **3 种防御塔**（上限 **20 座**，支持 **1→2 级** 升级与 70% 返金拆除）：
-  - **瓶子炮（50 金）**：射速快、单体伤害，性价比主力。
-  - **冰冻星（70 金）**：命中附带 2 秒减速 40%，控场核心。
-  - **大炮台（100 金）**：射速慢、高单发伤害 + 小范围溅射。
-- **3 种怪物**（对象池上限 **16 只**，子弹池上限 **24 枚**）：
-  - **普通怪**：均衡血量与移速，击杀 +15 金。
-  - **敏捷怪**：移速 ×1.6、血量较低，专克低射速塔。
-  - **重甲 Boss**：高血量、抗减速，到达终点扣 2~3 点萝卜 HP。
-- **WiFi 双人对抗玩法**：板端玩家触屏建塔防守；手机连接板载 WiFi 后在网页端拥有随时间恢复的 **"进攻能量"（上限 100）**，消耗能量点击派怪（普通 20 / 敏捷 35 / Boss 60），先守完规定时间或先耗尽萝卜 HP 分出胜负。
+| 炮塔总览 | 萝卜血量状态 |
+| :---: | :---: |
+| <img src="CarrotTD_Art/sky_ui_map_towers/towers_overview.png" alt="Towers Overview" width="420"/> | <img src="CarrotTD_Art/carrot_hp_states/hp_states_overview.png" alt="Carrot HP States" width="420"/> |
+
+</details>
 
 ---
 
-## 4. uC/OS-III 多任务与 IPC 架构
-
-复用 `os_cfg_app.h` 中现有系统配置（Tick = 1000Hz，优先级 10；StatTask/TmrTask = 优先级 11），应用任务错开系统优先级，按实时性需求分布在 **Prio 2~8** 与 **Prio 14**：
+## 🏗️ 系统架构
 
 ```mermaid
 flowchart LR
-    T_IN["Task_Input (P4)<br/>触摸/按键 50Hz"] -->|"Q_Input"| T_GAME["Task_GameLogic (P6)<br/>核心状态机 30Hz"]
-    T_WIFI["Task_WiFi (P5)<br/>ESP8266 AT/HTTP"] -->|"Q_Input"| T_GAME
-    TMR["Tmr_WaveSpawn<br/>软件定时器出怪"] -->|"Q_Input / Flag"| T_GAME
-    T_GAME -->|"Sem_Render + Mutex_GameState"| T_REN["Task_Render (P7)<br/>局部脏格刷新"]
-    T_GAME -->|"Q_Audio"| T_AUD["Task_Audio (P8)<br/>蜂鸣器音效"]
-    T_MON["Task_Monitor (P14)<br/>CPU/FPS/栈水位 1Hz"] -.->|"Mutex_LCD"| T_REN
+    T_IN["Task_Input (P5)<br/>触摸 / 按键"] -->|"Q_Input"| T_GAME["Task_GameLogic (P6)<br/>30 Hz 状态机"]
+    T_WIFI["Task_WiFi (P10)<br/>ESP8266 AT / HTTP"] -->|"Q_Input"| T_GAME
+    T_BT["Task_BT (P11)<br/>HC-04D SPP / BLE"] -->|"Q_Input"| T_GAME
+    WEB["手机浏览器<br/>CarrotTD_Web"] -.->|"WiFi SoftAP"| T_WIFI
+    APP["Android App<br/>Kotlin / Material"] -.->|"SPP / BLE / WiFi"| T_BT
+    APP -.->|"HTTP"| T_WIFI
+    T_GAME -->|"Sem_Render + Mutex"| T_REN["Task_Render (P7)<br/>脏格局部刷新"]
+    T_GAME -->|"Audio API"| T_AUD["Task_Audio (P8)<br/>I2S2 DMA / ADPCM"]
+    FLASH[("W25Q64<br/>BGM Pack")] --> T_AUD
+    T_MON["Task_Monitor (P9)<br/>1 Hz FPS / CPU"] -.->|"Mutex_LCD"| T_REN
 ```
 
-### 任务划分表（`CPU_STK` 为 4 字节/字）
+### uC/OS-III 任务划分（`CarrotTD_F103VE/User/APP/app_cfg.h`）
 
-| 任务名 | 优先级 | 栈大小（字/字节） | 调度周期 / 阻塞源 | 核心职责 |
-|---|---|---|---|---|
-| `Task_Start` | 2 | 128 / 512 B | 仅上电运行一次 | 初始化 BSP、创建 IPC 对象与业务任务后自删 |
-| `Task_Input` | 4 | 192 / 768 B | `OSTimeDlyHMSM(20ms)` | 扫描 XPT2046（软件去抖 + 坐标转换）与 KEY1/KEY2，发送操作事件到 `Q_Input` |
-| `Task_WiFi` | 5 | 384 / 1536 B | 阻塞等 `Sem_UartRx` | 初始化 ESP8266 AP，解析 HTTP 请求，投递派怪指令并响应 HTML/JSON |
-| `Task_GameLogic` | 6 | 384 / 1536 B | 33ms 固定节拍（30Hz） | 消费 `Q_Input`，推进怪物寻路、塔索敌与冷却、子弹命中结算，更新脏格表 |
-| `Task_Render` | 7 | 384 / 1536 B | 阻塞等 `Sem_Render` | 持 `Mutex_GameState` 与 `Mutex_LCD`，按脏格标记重绘地图块、实体及 HUD |
-| `Task_Audio` | 8 | 128 / 512 B | 阻塞等 `Q_Audio` | 消费音效 ID，非阻塞切换 `PA8` 高低电平输出对应节奏提示音 |
-| `Task_Monitor` | 14 | 128 / 512 B | `OSTimeDlyHMSM(1s)` | 统计 FPS、`OSStatTaskCPUUsage`、各任务剩余栈并刷新心跳 LED |
+| 任务 | 优先级 | 栈大小（words / bytes） | 职责说明 |
+| --- | :---: | :---: | --- |
+| `Task_Start` | 2 | 128 / 512 B | 上电初始化外设、创建 IPC 与任务后退出 |
+| `Task_Input` | 5 | 192 / 768 B | 采集 XPT2046 触控与 KEY1 / KEY2 按键事件 |
+| `Task_GameLogic` | 6 | 384 / 1536 B | `33 ms`（~30 Hz）核心状态机、寻路、索敌与结算 |
+| `Task_Render` | 7 | 384 / 1536 B | 持互斥量执行脏格合成与 FSMC 局部刷屏 |
+| `Task_Audio` | 8 | 192 / 768 B | ADPCM 音效与 W25Q64 BGM 混音及 I2S2 DMA 供数 |
+| `Task_Monitor` | 9 | 192 / 768 B | 1 Hz 统计 FPS 与 CPU 占用率（高于无线任务防饿死） |
+| `Task_WiFi` | 10 | 384 / 1536 B | 驱动 ESP8266 SoftAP、HTTP 页面与派怪接口 |
+| `Task_BT` | 11 | 256 / 1024 B | 驱动 HC-04D 蓝牙串口指令解析与 800 ms 状态推送 |
 
-### uC/OS-III 同步与通信机制清单
+> 系统任务优先级（`os_cfg_app.h`）：`Tick=3`、`Tmr=4`、`Stat=14`、`Idle=31`。
 
-- **消息队列**：`Q_Input`（容量 16，统一汇聚触屏点击、物理按键、WiFi 派怪、定时器出怪事件）；`Q_Audio`（容量 8，异步触发音效）。
-- **互斥量**：`Mutex_GameState`（保护金币、HP、怪物/塔/子弹数组与脏格数组，防止逻辑帧改写与渲染撕裂）；`Mutex_LCD`（串行化 FSMC 写屏）。
-- **信号量**：`Sem_UartRx`（USART3 空闲中断 `IDLE` 触发，零轮询唤醒 WiFi 解析）；`Sem_Render`（逻辑帧结束通知渲染）。
-- **事件标志组**：`Flag_GameState`（标记 `RUN / PAUSE / WIN / LOSE / WIFI_ONLINE` 全局状态）。
-- **软件定时器**：`Tmr_WaveSpawn`（按波次节奏定时向逻辑任务发送刷怪事件）。
+### 固件资源占用（`CarrotTD_F103VE/BuildReport.txt`）
 
----
-
-## 5. 关键技术方案与资源预算
-
-### 5.1 无整屏帧缓冲的局部脏格刷新（Dirty-Tile）
-
-STM32F103VE 仅 64KB SRAM，整屏 RGB565 缓冲需 `320 × 240 × 2B = 150KB`，无法放入内存；战斗主界面直接走 emWin 控件重绘也会带来明显开销与闪烁。因此采用 **“静态对象池 + 10×6 脏格局部刷新”**：
-1. 逻辑帧记录哪些 `32×32` 瓦片发生变化（怪物/子弹上一帧覆盖格、当前帧覆盖格、建塔/升级格），置位 `dirty_tile[6][10]`。
-2. 渲染任务仅遍历 `dirty_tile == 1` 的格子，在 **静态 2KB 瓦片缓冲（`uint16_t tile_buf[32*32]`）** 中先画背景（草地/道路）与静态塔基，再叠加该格内的怪物、血条与子弹，最后一次性 FSMC 开窗写入 LCD。
-3. HUD（金币/波次/HP/FPS）仅在数值变更时局部重绘数字区域，游戏整体可稳定 **25~30 FPS** 且无明显闪烁。
-
-### 5.2 64KB SRAM 静态内存预算（严禁运行时 `malloc`）
-
-| 内存区域 | 占用估算 | 说明 |
-|---|---|---|
-| uC/OS-III 内核与系统栈 | ~4.5 KB | 内核静态变量 + ISR/Idle/Tick/Stat/Tmr/IntQ 系统栈（768 words + TCB/消息池） |
-| 7 个应用任务栈 | ~6.8 KB | 合计 1728 words × 4B（含 `Task_WiFi` 与 `Task_Render` 各 1.5KB） |
-| 游戏状态与对象池 | ~4.0 KB | 16 怪 + 24 弹 + 20 塔 + `10×6` 地图与脏格表 + 路径坐标表 |
-| 局部瓦片渲染缓冲 | 2.0 KB | `32 × 32 × 2B` RGB565 单瓦片合批缓冲区 |
-| WiFi 串口收发缓冲 | ~2.0 KB | USART3 DMA/中断环形 RX 缓冲（1KB）+ AT/HTTP 组装缓冲（1KB） |
-| **合计（含全局变量余量）** | **< 22 KB** | **仅占 64KB SRAM 的 ~34%，剩余 > 42KB 安全余量** |
-
-### 5.3 ESP8266 SoftAP + 手机网页对抗协议
-
-- **组网模式**：`AT+CWMODE=2` 开启热点（SSID：`CarrotTD_AP`，IP：`192.168.4.1`，端口 `80`，`AT+CIPMUX=1` 多连接）。手机连入热点后浏览器直访 `http://192.168.4.1/` 即可操作，无需安装 APP。
-- **轻量交互**：Flash 常量区预置一份 **< 1.8KB** 的极简 HTML 控制页（含 3 个派怪按钮与状态轮询脚本）；点击按钮发送 `GET /s?t=1|2|3`，STM32 校验能量足够后投递派怪消息到 `Q_Input`，并回传精简 JSON `{"hp":10,"w":3,"en":80}`，避免大页面分包发送阻塞串口。
-
-### 5.4 有源蜂鸣器（PA8）音效编码表
-
-| 事件 | 节奏模式（高电平发声 / 静音间隔） | 感知效果 |
-|---|---|---|
-| 建塔 / 升级 | `40ms` 单响 / `35ms + 40ms休 + 35ms` 双响 | 清脆确认反馈 |
-| 击杀怪物 | `20ms` 极短促点响 | 不遮挡后续操作 |
-| 萝卜受击 | `50ms + 40ms休 + 50ms + 40ms休 + 50ms` 三连急嘀 | 明显警报提示 |
-| 胜利 / 失败 | 三短一长上扬感 / 三长低沉间隔 | 清晰结局反馈 |
+| 编译工具链 | `Code` | `RO-data` | `RW-data` | `ZI-data` | Flash 合计 | RAM 合计 | 编译结果 |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Keil ARMCC V5.06 update 7 | 70,048 B | 369,584 B | 460 B | 35,868 B | ~429.8 KB / 512 KB | ~35.5 KB / 64 KB | 0 Error(s), 0 Warning(s) |
 
 ---
 
-## 6. 工程结构、里程碑与避坑清单
+## 🔌 硬件平台与接线
 
-### 6.1 目标工程目录规划（`CarrotTD_F103VE/`）
+主控板：**野火 STM32F103VET6 指南者（WildFire Zhinanzhe）** — Cortex-M3 @ 72 MHz，512 KB Flash，64 KB SRAM，板载 8 MB `W25Q64`。
+
+| 外设模块 | 总线 / 接口 | 引脚与接线 | 备注 |
+| --- | --- | --- | --- |
+| **3.2" TFT-LCD（ILI9341）** | FSMC Bank1 NORSRAM1 | `CS=PD7`, `DC=PD11`, `WR=PD5`, `RD=PD4`, `RST=PE1`, `BK=PD12`, `D0~D15` | CMD `0x60000000` / DATA `0x60020000` |
+| **电阻触控（XPT2046）** | 模拟 SPI | `CS=PD13`, `CLK=PE0`, `MOSI=PE2`, `MISO=PE3`, `INT=PE4` | 低有效触发，支持校准 |
+| **MAX98357A 数字功放** | I2S2（`JP3`） | `PB12 → LRC (WS)`, `PB13 → BCLK (CK)`, `PB15 → DIN (SD)`, `5V → VIN`, `GND → GND` | `GAIN`/`SD` 悬空；DMA 双缓冲 |
+| **HC-04D 双模蓝牙** | USART2（`JP4`/`JP5`） | `VCC → 5V`, `GND → GND`, `TXD → PA3 (RX)`, `RXD → PA2 (TX)` | 9600 bps，支持 SPP / BLE 5.0 |
+| **ESP8266 WiFi（板载）** | USART3 | `PB10 (TX) ↔ URX`, `PB11 (RX) ↔ UTX` | 需短接底板跳帽，保留 AT 固件 |
+| **W25Q64 Flash（板载）** | SPI1 | 板载直连 | 高 4 MB（`0x00400000`）存 BGM 包 |
+| **有源蜂鸣器（板载）** | GPIO | `PA8`（高电平发声） | 可选提示音驱动 |
+| **按键 / RGB LED** | GPIO | `KEY1=PA0`, `KEY2=PC13`；LED `R=PB5`, `G=PB0`, `B=PB1` | 暂停、倍速、状态指示 |
+| **调试 / BGM 烧录口** | USART1 | `PA9 / PA10`（板载 CH340） | 默认 115200 8N1 |
+
+---
+
+## 🚀 快速上手
+
+### 1. 编译与烧录 STM32 固件
+
+1. 安装 **Keil MDK-ARM** 与 **ARM Compiler V5.06**（以及 `Keil.STM32F1xx_DFP` 器件包）。
+2. 打开工程：`CarrotTD_F103VE/Project/RVMDK/CarrotTD_F103VE.uvprojx`。
+3. 点击 **Build** 编译（参考输出见 [`CarrotTD_F103VE/BuildReport.txt`](CarrotTD_F103VE/BuildReport.txt)），通过 ST-Link / DAP-Link 下载到开发板。
+
+### 2. 重新生成音效与烧录 W25Q64 BGM（可选）
+
+仓库已包含生成好的音效 C 数组与 `CarrotTD_BGM.bin`。如需从 [`CarrotTD_Audio/`](CarrotTD_Audio/audio_manifest.csv) 重新生成或写入外置 Flash（Windows 环境，依赖 `numpy`、`scipy`）：
+
+```powershell
+# 1) 生成 17 段片内 Flash 4-bit IMA-ADPCM 音效 (game_sfx_data.c/h)
+python CarrotTD_F103VE/Tools/gen_sfx_adpcm.py
+
+# 2) 打包 3 首完整 BGM 到 CarrotTD_F103VE/Tools/CarrotTD_BGM.bin
+python CarrotTD_F103VE/Tools/gen_bgm_pack.py
+
+# 3) 经 USART1 (默认 COM6, 115200 8N1) 写入板载 W25Q64 高 4 MB 分区
+python CarrotTD_F103VE/Tools/upload_bgm.py --port COM6
+```
+
+### 3. 手机对抗端（Android APP / 网页版）
+
+- **Android APP（推荐）**：
+  - 直接安装预构建安装包：[`CarrotTD_Android/CarrotTD_Remote_v1.3.apk`](CarrotTD_Android/CarrotTD_Remote_v1.3.apk)
+  - 或使用 Android Studio 打开 `CarrotTD_Android/` 自行构建，详见 [`CarrotTD_Android/README.md`](CarrotTD_Android/README.md)。
+  - 支持 **蓝牙 SPP**（配对 `HC-04`，默认 PIN `1234`）、**蓝牙 BLE**（自动扫描 `HC-04D`）与 **WiFi 热点**（连接 `CarrotTD_AP`，密码 `12345678`）。
+- **零安装网页版**：
+  - 手机连接板载热点 `CarrotTD_AP`（密码 `12345678`），浏览器打开 `http://192.168.4.1` 即可派怪对抗。
+  - 修改 [`CarrotTD_Web/index.html`](CarrotTD_Web/index.html) 后，运行 `python CarrotTD_Web/pack_to_c.py` 可重新生成嵌入式 C 头文件 `wifi_battle_html.h`。
+
+---
+
+## 📁 仓库目录结构
 
 ```text
-CarrotTD_F103VE/
-├── App/
-│   ├── app.c / app_cfg.h        # 任务创建、优先级与栈配置、IPC 对象定义
-│   ├── game_core.c / .h         # 地图路径、波次、塔/怪/弹状态机与对象池
-│   ├── game_render.c / .h       # 10×6 脏格管理、2KB 瓦片合批与 HUD 绘制
-│   ├── game_audio.c / .h        # 蜂鸣器非阻塞节拍状态机
-│   └── wifi_battle.c / .h       # ESP8266 SoftAP 驱动、HTTP/JSON 解析与网页常量
-├── BSP/                         # 复用自现有工程：lcd(ili9341/xpt2046)、beep、led、key、usart3
-├── uCOS-III/ & uC-CPU/ & uC-LIB/# 复用自 uCOSIII_Marquee_F103VE
-└── Libraries/                   # STM32F10x 标准外设库（V3.5/V3.6）
+CarrotTD/
+├── CarrotTD_F103VE/          # STM32F103VET6 + uC/OS-III 固件工程
+│   ├── Libraries/            # STM32F10x 标准外设库
+│   ├── Project/RVMDK/        # Keil uVision5 工程文件
+│   ├── Tools/                # 音效 ADPCM 转换、BGM 打包与串口烧录工具
+│   └── User/
+│       ├── APP/              # 多任务、游戏逻辑、脏格渲染、音频、WiFi/BT 对抗
+│       ├── BSP/              # ILI9341/XPT2046、I2S2、W25Q64、HC-04D、ESP8266 等驱动
+│       ├── uC-CPU/           # uC-CPU 端口
+│       ├── uC-LIB/           # uC-LIB 基础库
+│       └── uCOS-III/         # uC/OS-III 内核源码
+├── CarrotTD_Android/         # Kotlin + Material 原生 Android 对抗端（含 v1.3 APK）
+├── CarrotTD_Web/             # 零安装手机网页对抗端与 C 头文件打包脚本
+├── CarrotTD_Art/             # 英文路径整理的美术素材、UI 裁片与总览图
+│   ├── carrot_hp_states/     # 萝卜不同血量状态图与角标
+│   ├── personal_logo/        # 个人标识
+│   ├── sky_sprites/          # 角色、怪物、道具透明 PNG 与原图裁片
+│   └── sky_ui_map_towers/    # 天际地图、操作界面与 18 类炮塔分级图
+├── CarrotTD_Audio/           # 英文路径整理的 MP3/OGG 音频资源
+│   ├── MP3/                  # 01_bgm ~ 07_monster_nest
+│   ├── OGG/                  # 01_bgm ~ 07_monster_nest
+│   ├── audio_manifest.csv    # 音频清单索引
+│   └── preview.html          # 本地网页试听工具
+└── README.md
 ```
 
-### 6.2 四阶段开发里程碑
+---
 
-1. **M1 底座合并与点屏（第 1 阶段）**：以 `uCOSIII_Marquee_F103VE` 为模板合入 LCD、触摸、蜂鸣器、按键驱动；验证多任务下横屏清屏、触点坐标打印与蜂鸣器不卡死任务调度。
-2. **M2 单机可玩闭环（第 2 阶段，保底验收版）**：实现 `Task_GameLogic` + `Task_Render` 脏格刷新、S 形地图、3 种塔/3 种怪、10 波次、金币建塔/升级/拆除与胜负结算。
-3. **M3 音效与系统观测打磨（第 3 阶段）**：接入 `Task_Audio` 音效、`Task_Monitor` 实时显示 FPS 与 CPU 占用率，调整游戏数值平衡与触控按钮手感。
-4. **M4 WiFi 双人对抗与材料交付（第 4 阶段）**：接入 ESP8266 SoftAP 网页派怪闭环；完成源码整理、演示视频录制、PPT 与实验报告。
+## 📡 双人对抗通信协议
 
-### 6.3 上板调试关键注意点
+蓝牙串口（`9600 bps`，换行符 `\n` 结尾）指令集：
 
-- **编译器与中断接管**：工程需使用 Keil ARMCC V5.06（工作区已有 `ARMCompiler_506_Windows_x86_b960`）；移植 `EmWin_Buzzer_F103VE` 驱动时**严禁保留裸机 `SysTick_Config()`**，系统节拍统一由 `OSInit()` 后的 `OS_CPU_SysTickInit()` 接管，且 `PendSV_Handler`/`SysTick_Handler` 须使用 uC/OS-III 端口实现。
-- **硬件跳帽检查**：使用板载 ESP8266 前须插好 `PB10↔URX`、`PB11↔UTX` 跳帽；蜂鸣器不响时优先检查底板 `BEEP` 跳帽与 `PA8` 时钟使能。
-- **电阻屏校准**：不同批次 3.2 寸屏 AD 极值略有偏差，首次上板需对照 `LCDConf_FlexColor.c` 中的校准基准实测微调，确保 `10×6` 网格与底部按钮点击不偏位。
+| 方向 | 指令 / 帧 | 说明 |
+| --- | --- | --- |
+| 手机 → 开发板 | `M1` / `M0` | 开始 90s 双人对抗 / 切回单机模式 |
+| 手机 → 开发板 | `S0` / `S1` / `S2` | 派普通怪（20 能）/ 敏捷怪（35 能）/ 重甲 Boss（60 能） |
+| 手机 → 开发板 | `P` | 暂停 / 继续 |
+| 手机 → 开发板 | `X` | 切换 `1×` / `2×` 倍速 |
+| 手机 → 开发板 | `Q` | 立即查询当前对局状态 |
+| 开发板 → 手机 | `{"m":1,"st":0,"hp":10,"t":85,"en":64,"g":218,"w":2,"sp":1,"k":5}\n` | 收到指令立即回复，并每 800 ms 自动推送一帧 |
+
+字段含义：`m` 模式（`0` 单机 / `1` 对抗），`st` 对局状态，`hp` 萝卜血量，`t` 剩余秒数，`en` 进攻能量，`g` 防守方金币，`w` 波次，`sp` 倍速，`k` 击杀数。
+
+---
+
+## 📄 素材与免责声明
+
+- 本项目中的美术与音频素材（`CarrotTD_Art/`、`CarrotTD_Audio/`）源自《保卫萝卜》初代相关资源，仅供个人学习与技术研究参考，版权归原权利人所有。
+- 音频可通过浏览器打开 [`CarrotTD_Audio/preview.html`](CarrotTD_Audio/preview.html) 本地试听与检索。
