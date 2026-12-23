@@ -2,7 +2,7 @@
 
 # CarrotTD
 
-**基于 STM32F103VET6 与 uC/OS-III 的嵌入式塔防游戏，支持 I2S 数字音频与手机端（蓝牙 SPP / BLE / WiFi）双人对抗。**
+**基于 STM32F103VE 与 μC/OS-III 的嵌入式塔防游戏，支持 I2S 数字音频与手机端（蓝牙 SPP / BLE / WiFi）双人对抗。**
 
 ![MCU](https://img.shields.io/badge/MCU-STM32F103VET6%2072MHz-03234B?style=flat-square&logo=stmicroelectronics)
 ![RTOS](https://img.shields.io/badge/RTOS-uC%2FOS--III-1F6FEB?style=flat-square)
