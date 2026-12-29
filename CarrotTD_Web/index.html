@@ -2,90 +2,81 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>保卫萝卜 · WiFi 双人对抗</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{
-  --bg:#0b1220;--card:#151f32;--card2:#1c2942;--line:#2a3a57;
-  --text:#f1f5f9;--muted:#94a3b8;--accent:#fb923c;--ok:#10b981;
-  --danger:#f43f5e;--cyan:#38bdf8;--amber:#f59e0b;--purple:#a855f7;
+
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(#dedccc 1px,transparent 1.3px) 0 0/18px 18px,#faf7ea;color:#213f39;font:14px "Microsoft YaHei",sans-serif}
+.wrap{width:min(94%,480px);margin:auto;padding:clamp(12px,4vh,48px) 0 18px}
+.hd,.title,.pill,.banner,.bar-hd,.sec-t,.spawn{display:flex;align-items:center;justify-content:space-between}
+.hd{margin:0 2px 15px}
+.title{font-size:23px;font-weight:900;gap:6px}
+.title small,.pill,.tag{font-size:12px;border-radius:20px;padding:5px 9px}
+.title small{background:#ffddaa;color:#873a10}
+.pill{background:white;gap:6px;border:1px solid #dedccd}
+.dot{width:8px;height:8px;border-radius:50%;background:#999}
+.on{background:#16aa76}.demo{background:#ffa32b}
+.card{background:#163f39;color:white;border-radius:22px;padding:16px;box-shadow:0 4px #092d28;margin-bottom:18px}
+.banner{font-size:13px;margin-bottom:16px}
+.tag{font-weight:bold;background:#ccf5cc;color:#17543e}
+.lose{background:#ffc3bb}
+.stats,.grid2{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.st+.st{border-left:1px solid #ffffff25}
+.lb,.bar-hd{font-size:12px;color:#c2dbd3}
+.val{font:bold 23px Arial;margin-top:5px}
+.hpv{color:#ff9992}.gv{color:#ffda70}.wv{color:#8aebce}
+.hpbar,.bar{background:#082e28;border-radius:10px;overflow:hidden;height:12px;margin-top:7px}
+.hpbar{height:5px;margin:9px 3% 0;width:19%}
+.hpfill,.fill{height:100%;background:#ff8981;transition:width .2s}
+.bar-hd{margin-top:12px}
+.bar-hd strong,#en{font-size:16px;color:#ffdf75}
+.fill{background:repeating-linear-gradient(-55deg,#ffffff30 0 6px,transparent 6px 12px),#ffb732;width:0}
+.grid2{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+button{font-family:inherit;font-weight:bold;color:inherit;cursor:pointer;background:#fffefa;border:1px solid #c9cdbc;border-radius:15px;box-shadow:0 3px #d6d6c4;transition:transform .12s}
+.ctrl{min-height:44px;font-size:14px}
+.go,.solo{min-height:51px;font-size:16px}
+.go{background:#ff903a;border-color:#db6517;box-shadow:0 4px #c6530b;color:#49220b}
+.solo{background:#d6f1df;border-color:#8fc5a7;box-shadow:0 4px #88b59b}
+.sec-t{margin:23px 3px 10px;font-size:18px;font-weight:bold}
+#kl,.desc,.ft{font-size:12px;color:#60736a;font-weight:400}
+.spawn{width:100%;padding:12px;gap:12px;text-align:left;margin-bottom:13px;font-size:17px}
+.desc{margin-top:4px}
+.cost{margin-left:auto;background:#ffdb72;border-radius:12px;padding:9px 13px;font:bold 17px Arial;white-space:nowrap}
+.cost:before,.bar-hd strong:before{content:"";display:inline-block;width:12px;height:17px;vertical-align:-2px;margin-right:4px;background:#b75303;clip-path:polygon(50% 0,100% 0,65% 41%,100% 41%,18% 100%,35% 57%,0 57%)}
+.bar-hd strong:before{background:currentColor}
+.dis .cost{background:#ecefe8;color:#64766e}
+.dis .cost:before{background:currentColor}
+.spawn svg{width:54px;flex:none;background:#ffdfdd;border-radius:15px}
+.s1 svg{background:#ffedbf}.s2 svg{background:#ebe2ff}
+@media(hover:hover){button:hover{transform:translateY(-2px);border-color:#48896b}}
+button:active{transform:translateY(2px);box-shadow:none}
+.ft{text-align:center;font-size:11px;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#133932;color:white;padding:10px 16px;border-radius:24px;opacity:0;pointer-events:none;white-space:nowrap}
+.show{opacity:1}
+@media(max-width:380px){
+.title{font-size:19px;gap:3px}.pill,.title small{padding:4px 6px}
+.spawn{gap:7px;padding:10px 7px}.spawn svg{width:43px}.cost{padding:8px}
+.card{padding:12px}.val{font-size:20px}.ctrl{font-size:13px}
 }
-body{
-  margin:0;padding:14px 12px 24px;
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-  background:radial-gradient(circle at top,#172542 0%,var(--bg) 60%);
-  color:var(--text);min-height:100vh;
-}
-.wrap{max-width:440px;margin:0 auto}
-.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.title{font-size:19px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
-.dot{width:9px;height:9px;border-radius:50%;background:#64748b;display:inline-block}
-.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
-.dot.demo{background:var(--amber);box-shadow:0 0 8px var(--amber)}
-.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
-.st{background:var(--card2);border-radius:10px;padding:8px 4px}
-.st .lb{font-size:11px;color:var(--muted)}
-.st .val{font-size:18px;font-weight:800;margin-top:2px}
-.hpv{color:#fb7185}.tmv{color:#38bdf8}.gv{color:#fbbf24}.wv{color:#a7f3d0}
-.bar-hd{display:flex;justify-content:space-between;align-items:center;margin-top:11px;font-size:12px;color:var(--muted)}
-.bar-hd b{color:var(--cyan);font-size:14px}
-.bar{height:12px;background:#0f172a;border-radius:99px;overflow:hidden;margin-top:5px;border:1px solid var(--line)}
-.fill{height:100%;width:0%;background:linear-gradient(90deg,#0284c7,#38bdf8,#67e8f9);transition:width .25s ease}
-.hpbar{height:6px;margin-top:6px;background:#0f172a;border-radius:99px;overflow:hidden}
-.hpfill{height:100%;width:100%;background:linear-gradient(90deg,#e11d48,#fb7185);transition:width .25s ease}
-.banner{
-  margin-top:10px;padding:7px 10px;border-radius:9px;background:#0f172a;
-  font-size:12px;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center
-}
-.tag{font-weight:700;padding:2px 8px;border-radius:6px;font-size:11px;background:#1e293b;color:var(--accent)}
-.tag.win{background:rgba(16,185,129,.2);color:#34d399}
-.tag.lose{background:rgba(244,63,94,.2);color:#fb7185}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-button{
-  border:0;border-radius:11px;color:#fff;font-weight:700;cursor:pointer;
-  transition:transform .08s,opacity .15s,filter .15s;font-family:inherit
-}
-button:active{transform:scale(.97)}
-.ctrl{padding:11px 8px;font-size:14px;background:var(--card2);border:1px solid var(--line)}
-.ctrl.go{background:linear-gradient(135deg,#059669,#10b981);border:0}
-.ctrl.solo{background:linear-gradient(135deg,#334155,#475569);border:0}
-.sec-t{font-size:12px;color:var(--muted);margin:12px 2px 8px;display:flex;justify-content:space-between}
-.spawn{
-  width:100%;padding:14px 14px;margin-bottom:9px;text-align:left;
-  display:flex;align-items:center;justify-content:space-between;
-  box-shadow:0 4px 14px rgba(0,0,0,.22)
-}
-.spawn .name{font-size:16px;font-weight:800}
-.spawn .desc{font-size:12px;opacity:.88;margin-top:3px;font-weight:400}
-.spawn .cost{
-  background:rgba(0,0,0,.28);padding:6px 11px;border-radius:99px;
-  font-size:13px;font-weight:800;white-space:nowrap
-}
-.s0{background:linear-gradient(135deg,#be185d,#ec4899)}
-.s1{background:linear-gradient(135deg,#b45309,#f59e0b)}
-.s2{background:linear-gradient(135deg,#6d28d9,#9333ea)}
-.spawn.dis{opacity:.42;filter:grayscale(.35)}
-.toast{
-  position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
-  background:rgba(15,23,42,.95);border:1px solid var(--line);color:#fff;
-  padding:8px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;
-  transition:opacity .2s
-}
-.toast.show{opacity:1}
-.ft{text-align:center;font-size:11px;color:#64748b;margin-top:8px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hd">
-    <div class="title"><span class="dot" id="dot"></span>保卫萝卜 · 进攻端</div>
-    <span class="pill" id="net">连接中...</span>
+    <div class="title"><svg width="40" height="44" viewBox="0 0 44 48" aria-hidden="true">
+<g stroke="#25493b" stroke-width="2.4" stroke-linejoin="round">
+<path fill="#6dc969" d="M23 17Q15 1 24 3Q28 3 28 10Q36 -4 39 5Q41 9 34 13Q47 12 41 20L29 23Z"/>
+<path fill="#ff933b" d="M4 40Q8 9 21 12Q37 15 35 29Q31 41 8 45Q3 46 4 40Z"/>
+<path d="M9 25l5 2M22 37l3 3M17 21v4m10 0v4m-9-1q1 5 5 2" fill="none" stroke-linecap="round"/></g></svg>保卫萝卜<small>进攻端</small></div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="net">连接中…</span></div>
   </div>
 
   <div class="card">
+    <div class="banner">
+      <span id="msg">点击「开始 90s 对抗」发起对战</span>
+      <span class="tag" id="st">待机</span>
+    </div>
     <div class="stats">
       <div class="st"><div class="lb">萝卜血量</div><div class="val hpv" id="hp">10</div></div>
       <div class="st"><div class="lb" id="tmlb">剩余时间</div><div class="val tmv" id="tm">90s</div></div>
@@ -95,47 +86,52 @@ button:active{transform:scale(.97)}
     <div class="hpbar"><div class="hpfill" id="hpb"></div></div>
 
     <div class="bar-hd">
-      <span>⚡ 进攻能量（自动恢复）</span>
+      <span><strong>进攻能量</strong>　自动恢复</span>
       <span><b id="en">40</b> / 100</span>
     </div>
     <div class="bar"><div class="fill" id="eb"></div></div>
 
-    <div class="banner">
-      <span id="msg">点击「开始 90s 对抗」发起对战</span>
-      <span class="tag" id="st">待机</span>
-    </div>
   </div>
 
   <div class="grid2">
-    <button class="ctrl go" onclick="cmd('/m?v=1','已切换至 90s 双人对抗')">开始 90s 对抗</button>
+    <button class="ctrl go" onclick="cmd('/m?v=1','已切换至 90s 双人对抗')">▶　开始 90s 对抗</button>
     <button class="ctrl solo" onclick="cmd('/m?v=0','已切回单机模式')">切回单机模式</button>
   </div>
   <div class="grid2">
-    <button class="ctrl" onclick="cmd('/p','已切换暂停/继续')">暂停 / 继续</button>
-    <button class="ctrl" onclick="cmd('/x','已切换游戏倍速')">切换 1× / 2× 倍速</button>
+    <button class="ctrl" onclick="cmd('/p','已切换暂停/继续')">Ⅱ　暂停 / 继续</button>
+    <button class="ctrl" onclick="cmd('/x','已切换游戏倍速')">▶▶　切换倍速</button>
   </div>
 
   <div class="sec-t">
-    <span>消耗能量向开发板派怪</span>
+    <span>派遣怪物</span>
     <span id="kl">已击杀: 0</span>
   </div>
 
   <button class="spawn s0" id="b0" onclick="spawn(0,20,'普通怪')">
-    <div><div class="name">派 · 普通怪</div><div class="desc">均衡血量与移速，持续施压</div></div>
-    <span class="cost">20 能量</span>
+    <svg viewBox="0 0 56 56" aria-hidden="true"><g stroke="#253e38" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#ff8689" d="M10 38Q5 27 16 20L13 10L25 17Q49 13 47 38Q46 48 28 44Q12 48 10 38Z"/><path d="M24 35q4 5 8 0" fill="none"/></g>
+    <path stroke="#253e38" stroke-width="4" stroke-linecap="round" d="M21 29v3m10-3v3"/></svg>
+    <div><div class="name">普通怪</div><div class="desc">血量与移速均衡，持续施压</div></div>
+    <span class="cost">20</span>
   </button>
   <button class="spawn s1" id="b1" onclick="spawn(1,35,'敏捷怪')">
-    <div><div class="name">派 · 敏捷怪</div><div class="desc">1.6 倍高速突进，专克慢速大炮</div></div>
-    <span class="cost">35 能量</span>
+    <svg viewBox="0 0 56 56" aria-hidden="true"><g stroke="#253e38" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#ffc348" d="M7 14L25 19Q43 11 47 33Q49 46 21 43L9 45L15 36L5 27L17 28Z"/><path d="M22 25l9 4m11-5-6 5"/></g>
+    <path stroke="#253e38" stroke-width="4" stroke-linecap="round" d="M27 32v3m10-3v3"/></svg>
+    <div><div class="name">敏捷怪</div><div class="desc">1.6 倍移速，克制慢速大炮</div></div>
+    <span class="cost">35</span>
   </button>
   <button class="spawn s2" id="b2" onclick="spawn(2,60,'重甲 Boss')">
-    <div><div class="name">派 · 重甲 Boss</div><div class="desc">高血量抗减速，碰萝卜扣重血</div></div>
-    <span class="cost">60 能量</span>
+    <svg viewBox="0 0 56 56" aria-hidden="true"><g stroke="#253e38" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#b399fa" d="M12 26Q4 23 6 10L16 17Q28 4 40 17L50 10Q52 23 44 26L46 42L28 48L10 42Z"/><path fill="#30483f" d="M14 25l14 4 14-4-2 12-12 4-12-4Z"/><path d="M28 13v10"/></g>
+    <path stroke="#fff" stroke-width="4" stroke-linecap="round" d="M21 32v3m10-3v3"/></svg>
+    <div><div class="name">重甲 Boss</div><div class="desc">高血量，抗减速，伤害高</div></div>
+    <span class="cost">60</span>
   </button>
 
   <div class="ft">ESP8266 SoftAP · 192.168.4.1 · STM32F103VE uC/OS-III</div>
 </div>
-<div class="toast" id="toast"></div>
+<div role="status" class="toast" id="toast"></div>
 
 <script>
 var isDemo = (location.protocol === 'file:');
@@ -158,18 +154,19 @@ function render(d){
   document.getElementById('wv').textContent=d.w+'·'+(d.sp||1)+'x';
   document.getElementById('en').textContent=d.en;
   document.getElementById('eb').style.width=Math.max(0,Math.min(100,d.en))+'%';
-  document.getElementById('kl').textContent='防守方击杀: '+(d.k||0);
+  document.getElementById('kl').textContent='防守方击杀　'+(d.k||0);
 
   var stNames=['进行中','已暂停','防守方胜','进攻方胜'];
   var stEl=document.getElementById('st');
   stEl.textContent=stNames[d.st]||'运行中';
-  stEl.className='tag'+(d.st===2?' win':d.st===3?' lose':'');
-  document.getElementById('msg').textContent=d.m?'双人对抗中 · 点击下方派怪':'单机模式 · 点上方按钮开启对抗';
+  stEl.className='tag'+(d.st===3?' win':d.st===2?' lose':'');
+  document.getElementById('msg').textContent=(d.m?'双人对抗':'单机模式')+' · '+(d.st===1?'点击继续恢复游戏':d.st>=2?'本局已结束':d.m?'点击怪物发起进攻':'点击下方按钮开启对抗');
 
   var can = (d.m===1 && d.st===0);
   var costs=[20,35,60];
   for(var i=0;i<3;i++){
     var btn=document.getElementById('b'+i);
+    btn.setAttribute('aria-disabled',!can || d.en<costs[i]);
     if(!can || d.en<costs[i]) btn.classList.add('dis');
     else btn.classList.remove('dis');
   }

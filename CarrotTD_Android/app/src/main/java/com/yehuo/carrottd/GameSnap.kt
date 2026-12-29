@@ -12,7 +12,8 @@ data class GameSnap(
     val gold: Int = 220,
     val wave: Int = 1,
     val speedMult: Int = 1,
-    val kills: Int = 0
+    val kills: Int = 0,
+    val volume: Int = -1
 ) {
     val isVsMode: Boolean get() = mode == 1
     val isVsActive: Boolean get() = mode == 1 && state == 0
@@ -54,7 +55,8 @@ data class GameSnap(
                     gold = obj.optInt("g", 0),
                     wave = obj.optInt("w", 1),
                     speedMult = obj.optInt("sp", 1),
-                    kills = obj.optInt("k", 0)
+                    kills = obj.optInt("k", 0),
+                    volume = if (obj.has("v")) obj.optInt("v", -1) else -1
                 )
             } catch (_: Exception) {
                 null

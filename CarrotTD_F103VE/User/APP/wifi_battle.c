@@ -1,6 +1,8 @@
 #include "includes.h"
 #include "wifi_battle.h"
 #include "wifi_battle_html.h"
+#include "game_audio.h"
+#include "game_core.h"
 
 #define WIFI_STREAM_CAP     1024u
 #define WIFI_SEND_CHUNK     1460u
@@ -149,9 +151,8 @@ static uint8_t SetupSoftAP(void)
         return 0u;
     }
     if (!SendAtCmd("AT+CWSAP=\"CarrotTD_AP\",\"12345678\",6,3", "OK", 0, 2500u)) {
-        if (!SendAtCmd("AT+CWSAP=\"CarrotTD_AP\",\"\",6,0", "OK", 0, 2500u)) {
-            return 0u;
-        }
+        /* Retry in Task_WiFi instead of exposing the controls on an open AP. */
+        return 0u;
     }
     if (!SendAtCmd("AT+CIPMUX=1", "OK", 0, 1000u)) {
         return 0u;
@@ -269,7 +270,7 @@ static void SendJsonSnap(uint8_t link_id)
     }
 
     sprintf(body,
-            "{\"m\":%u,\"st\":%u,\"hp\":%u,\"t\":%u,\"en\":%u,\"g\":%u,\"w\":%u,\"sp\":%u,\"k\":%u}",
+            "{\"m\":%u,\"st\":%u,\"hp\":%u,\"t\":%u,\"en\":%u,\"g\":%u,\"w\":%u,\"sp\":%u,\"k\":%u,\"v\":%u}",
             (unsigned int)snap.mode,
             (unsigned int)snap.state,
             (unsigned int)snap.hp,
@@ -278,7 +279,8 @@ static void SendJsonSnap(uint8_t link_id)
             (unsigned int)snap.gold,
             (unsigned int)snap.wave,
             (unsigned int)snap.speed_mult,
-            (unsigned int)snap.kills);
+            (unsigned int)snap.kills,
+            (unsigned int)snap.volume);
     blen = (uint16_t)strlen(body);
 
     sprintf(s_tx_buf,
@@ -369,6 +371,34 @@ static void ProcessOneIpd(void)
                 WifiDelayMs(40u);
             }
             SendJsonSnap((uint8_t)link_id);
+        } else if (strncmp(req_line, "GET /v?p=", 9) == 0) {
+            int vol = atoi(req_line + 9);
+            if (vol < 0) {
+                vol = 0;
+            } else if (vol > 100) {
+                vol = 100;
+            }
+            GameAudio_SetVolume((uint8_t)vol);
+            SendJsonSnap((uint8_t)link_id);
+        } else if (strncmp(req_line, "GET /g?k=", 9) == 0) {
+            char gk = req_line[9];
+            uint8_t gp_key = 0u;
+            if ((gk >= 'a') && (gk <= 'z')) {
+                gk = (char)(gk - ('a' - 'A'));
+            }
+            if (gk == 'U')      { gp_key = (uint8_t)GP_KEY_UP; }
+            else if (gk == 'D') { gp_key = (uint8_t)GP_KEY_DOWN; }
+            else if (gk == 'L') { gp_key = (uint8_t)GP_KEY_LEFT; }
+            else if (gk == 'R') { gp_key = (uint8_t)GP_KEY_RIGHT; }
+            else if (gk == 'A') { gp_key = (uint8_t)GP_KEY_A; }
+            else if (gk == 'B') { gp_key = (uint8_t)GP_KEY_B; }
+            else if (gk == 'X') { gp_key = (uint8_t)GP_KEY_X; }
+            else if (gk == 'Y') { gp_key = (uint8_t)GP_KEY_Y; }
+            if ((gp_key != 0u) && (s_post_fn != 0)) {
+                s_post_fn(WIFI_EVT_GAMEPAD, gp_key);
+                WifiDelayMs(25u);
+            }
+            SendJsonSnap((uint8_t)link_id);
         } else if (strncmp(req_line, "GET /p", 6) == 0) {
             if (s_post_fn != 0) {
                 s_post_fn(WIFI_EVT_PAUSE, 0u);
@@ -415,7 +445,7 @@ static void Task_WiFi(void *p_arg)
             break;
         }
 
-        printf("[WIFI] ESP8266 not detected (check JP5 PB10/PB11 jumpers), retry in 5s\n");
+        printf("[WIFI] ESP8266 setup failed (check JP5 PB10/PB11 and AT firmware), retry in 5s\n");
         macLED3_OFF();
         if (s_post_fn != 0) {
             s_post_fn(WIFI_EVT_READY, 0u);
@@ -427,7 +457,7 @@ static void Task_WiFi(void *p_arg)
     if (s_post_fn != 0) {
         s_post_fn(WIFI_EVT_READY, 1u);
     }
-    printf("[WIFI] SoftAP Ready! SSID=CarrotTD_AP PW=12345678 URL=http://192.168.4.1/\n");
+    printf("[WIFI] SoftAP Ready! SSID=CarrotTD_AP URL=http://192.168.4.1/\n");
 
     for (;;) {
         (void)ESP8266_WaitRx(200u);

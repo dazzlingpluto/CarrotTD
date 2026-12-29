@@ -28,6 +28,7 @@
 #include "./wifi/bsp_esp8266.h"
 #include "./bt/bsp_bt_hc04.h"
 #include "./audio/bsp_i2s_audio.h"
+#include "./flash/bsp_spi_flash.h"
 #include "./usart/bsp_usart1.h"
 
 /** @addtogroup STM32F10x_StdPeriph_Template
@@ -171,6 +172,11 @@ void USART2_IRQHandler(void)
 void USART3_IRQHandler(void)
 {
   ESP8266_USART3_IRQHandler();
+}
+
+void DMA1_Channel2_IRQHandler(void)
+{
+  SPI_Flash_RxDmaIRQ();
 }
 
 void DMA1_Channel5_IRQHandler(void)

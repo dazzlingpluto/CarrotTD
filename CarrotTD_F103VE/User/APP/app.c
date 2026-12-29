@@ -11,17 +11,21 @@
  */
 typedef enum {
     EVT_TOUCH_DOWN = 1,
+    EVT_TOUCH_UP,
     EVT_KEY1,
     EVT_KEY2_SHORT,
     EVT_KEY2_LONG,
     EVT_WAVE_TICK,
     EVT_WIFI_READY,
     EVT_WIFI_SPAWN,
-    EVT_WIFI_MODE
+    EVT_WIFI_MODE,
+    EVT_SPEED,
+    EVT_GAMEPAD
 } InputEventType_t;
 
 typedef struct {
     uint8_t  type;
+    uint8_t  in_use;
     int16_t  x;
     int16_t  y;
 } InputEvent_t;
@@ -57,6 +61,7 @@ static volatile uint8_t  s_calib_req = 0u;
 static volatile uint8_t  s_calibrating = 0u;
 static volatile uint8_t  s_render_pending = 0u;
 static volatile uint16_t s_frame_count = 0u;
+static volatile OS_TICK s_max_draw_ticks = 0u;
 
 /*
  * Prototypes
@@ -97,13 +102,24 @@ static void LcdUnlock(void)
 static void PostInputEvent(uint8_t type, int16_t x, int16_t y)
 {
     OS_ERR err;
-    InputEvent_t *p_evt;
+    InputEvent_t *p_evt = 0;
+    uint8_t i;
     CPU_SR_ALLOC();
 
+    /* The queue stores pointers. Never overwrite a queued or in-flight event
+     * when producers preempt each other or a controller fills the queue. */
     CPU_CRITICAL_ENTER();
-    p_evt = &s_input_ring[s_input_ring_idx];
-    s_input_ring_idx = (uint8_t)((s_input_ring_idx + 1u) % INPUT_Q_CAP);
+    for (i = 0u; i < INPUT_Q_CAP; i++) {
+        uint8_t idx = s_input_ring_idx;
+        s_input_ring_idx = (uint8_t)((idx + 1u) % INPUT_Q_CAP);
+        if (!s_input_ring[idx].in_use) {
+            p_evt = &s_input_ring[idx];
+            p_evt->in_use = 1u;
+            break;
+        }
+    }
     CPU_CRITICAL_EXIT();
+    if (p_evt == 0) { return; }
 
     p_evt->type = type;
     p_evt->x = x;
@@ -114,6 +130,7 @@ static void PostInputEvent(uint8_t type, int16_t x, int16_t y)
             sizeof(InputEvent_t),
             OS_OPT_POST_FIFO,
             &err);
+    if (err != OS_ERR_NONE) { p_evt->in_use = 0u; }
 }
 
 static void AppWifiPostEvent(uint8_t evt_type, uint8_t param)
@@ -127,7 +144,9 @@ static void AppWifiPostEvent(uint8_t evt_type, uint8_t param)
     } else if (evt_type == WIFI_EVT_PAUSE) {
         PostInputEvent(EVT_KEY1, 0, 0);
     } else if (evt_type == WIFI_EVT_SPEED) {
-        PostInputEvent(EVT_KEY2_SHORT, 0, 0);
+        PostInputEvent(EVT_SPEED, 0, 0);
+    } else if (evt_type == WIFI_EVT_GAMEPAD) {
+        PostInputEvent(EVT_GAMEPAD, (int16_t)param, 0);
     }
 }
 
@@ -144,6 +163,7 @@ static void AppWifiGetSnap(WifiGameSnap_t *out)
     out->time_left = g_game.vs_time_left;
     out->energy = g_game.vs_energy;
     out->speed_mult = g_game.speed_mult;
+    out->volume = GameAudio_GetVolume();
     out->gold = g_game.gold;
     out->kills = g_game.kills;
     GameUnlock();
@@ -167,7 +187,7 @@ static void SyncGameBgm(void)
     track  = BGM_TRACK_MAIN;
     paused = 0u;
 
-    if (g_game.state == GAME_STATE_TITLE) {
+    if (GAME_IS_MENU_STATE(g_game.state)) {
         track = BGM_TRACK_MAIN;
     } else if (g_game.state == GAME_STATE_RUNNING) {
         track = ((g_game.mode == GAME_MODE_VS) || (g_game.wave >= 7u))
@@ -224,6 +244,17 @@ static void DrawCalibCrosshair(int16_t x, int16_t y, uint16_t color)
     if ((x >= 4) && (y >= 4) && (x < ((int16_t)LCD_W - 4)) && (y < ((int16_t)LCD_H - 4))) {
         ILI9341_DrawCircle((uint16_t)x, (uint16_t)y, 4u, 0u);
     }
+}
+
+/* Only the calibration task drives the buzzers. Release both before
+ * waiting for the user to lift the stylus, even on a held touch. */
+static void CalibBeep(uint16_t ms)
+{
+    OS_ERR err;
+    if (GameAudio_IsMuted()) { return; }
+    BEEP_SetPair(1u);
+    OSTimeDlyHMSM(0u, 0u, 0u, ms, OS_OPT_TIME_HMSM_STRICT, &err);
+    BEEP_SetPair(0u);
 }
 
 static void RunInteractiveCalib(void)
@@ -293,7 +324,7 @@ static void RunInteractiveCalib(void)
                     } else if (sample_cnt >= 8u) {
                         ad_x[i] = (uint16_t)((sum_x + 4u) / 8u);
                         ad_y[i] = (uint16_t)((sum_y + 4u) / 8u);
-                        GameAudio_Play(AUDIO_SFX_KILL);
+                        CalibBeep(45u);
                         break;
                     }
                 }
@@ -336,7 +367,9 @@ static void RunInteractiveCalib(void)
         ILI9341_DispString_EN(96u, 124u, buf);
         LcdUnlock();
 
-        GameAudio_Play(AUDIO_SFX_WIN);
+        CalibBeep(70u);
+        OSTimeDlyHMSM(0u, 0u, 0u, 80u, OS_OPT_TIME_HMSM_STRICT, &err);
+        CalibBeep(100u);
         OSTimeDlyHMSM(0u, 0u, 0u, 900u, OS_OPT_TIME_HMSM_STRICT, &err);
     } else {
         printf("[M2] Calib failed (err=%.1fpx)\n", max_err);
@@ -350,7 +383,7 @@ static void RunInteractiveCalib(void)
         ILI9341_DispString_EN(76u, 124u, "Long-press KEY2 again");
         LcdUnlock();
 
-        GameAudio_Play(AUDIO_SFX_LOSE);
+        CalibBeep(300u);
         OSTimeDlyHMSM(0u, 0u, 1u, 100u, OS_OPT_TIME_HMSM_STRICT, &err);
     }
 
@@ -390,13 +423,35 @@ int main(void)
     return 0;
 }
 
+static void RunBootSplashFrames(uint8_t is_reset, uint8_t *p_frame,
+                                uint8_t pct_from, uint8_t pct_to,
+                                uint8_t steps, const char *txt)
+{
+    OS_ERR  err;
+    uint8_t s;
+    uint8_t pct;
+
+    for (s = 1u; s <= steps; s++) {
+        (*p_frame)++;
+        pct = (uint8_t)(pct_from + (((uint16_t)(pct_to - pct_from) * (uint16_t)s) / (uint16_t)steps));
+        GameRender_DrawBootSplash(is_reset, 0u, pct, *p_frame, txt);
+        OSTimeDlyHMSM(0u, 0u, 0u, 45u, OS_OPT_TIME_HMSM_STRICT, &err);
+    }
+}
+
 static void AppTaskStart(void *p_arg)
 {
     CPU_INT32U cpu_clk_freq;
     CPU_INT32U cnts;
     OS_ERR     err;
+    uint8_t    is_reset_boot;
+    uint8_t    splash_frame;
 
     (void)p_arg;
+
+    is_reset_boot = (RCC_GetFlagStatus(RCC_FLAG_PORRST) == RESET) ? 1u : 0u;
+    RCC_ClearFlag();
+    splash_frame = 0u;
 
     BSP_Init();
     CPU_Init();
@@ -406,6 +461,12 @@ static void AppTaskStart(void *p_arg)
     OS_CPU_SysTickInit(cnts);
 
     Mem_Init();
+    BgmFlash_InitLock();
+
+    /* Light up straight onto the Boot/Reset splash screen (zero snow) */
+    GameRender_DrawBootSplash(is_reset_boot, 1u, 8u, splash_frame,
+                              is_reset_boot ? "RESETTING..." : "SYSTEM INIT");
+    ILI9341_BackLed_Control(ENABLE);
 
 #if OS_CFG_STAT_TASK_EN > 0u
     OSStatTaskCPUUsageInit(&err);
@@ -427,11 +488,26 @@ static void AppTaskStart(void *p_arg)
                 (void *)0,
                 &err);
 
+    GameCore_Init();
+    RunBootSplashFrames(is_reset_boot, &splash_frame, 12u, 35u, 3u,
+                        is_reset_boot ? "RELOAD SYSTEM" : "CORE READY");
+
+    (void)UiFlash_InitAndVerify();
+    RunBootSplashFrames(is_reset_boot, &splash_frame, 35u, 65u, 4u,
+                        "LOAD UI & MAPS");
+
     GameAudio_SetUploadCallback(AppOnBgmUploadRequest);
     GameAudio_Init();
-    GameCore_Init();
     WifiBattle_Start(AppWifiPostEvent, AppWifiGetSnap);
     BtBattle_Start(AppWifiPostEvent, AppWifiGetSnap);
+    RunBootSplashFrames(is_reset_boot, &splash_frame, 65u, 95u, 4u,
+                        "AUDIO / WIFI / BT");
+
+    RunBootSplashFrames(is_reset_boot, &splash_frame, 95u, 100u, 3u,
+                        "READY!");
+    OSTimeDlyHMSM(0u, 0u, 0u, 120u, OS_OPT_TIME_HMSM_STRICT, &err);
+
+    GameRender_DrawFullScreen();
 
     OSTaskCreate(&s_input_tcb,
                  (CPU_CHAR *)"Task_Input",
@@ -491,7 +567,8 @@ static void AppTaskStart(void *p_arg)
 
     (void)OSTmrStart(&s_wave_tmr, &err);
 
-    printf("\n[M2] CarrotTD Booted. LCD=0x%04X Scan=%u Calib=%s\n",
+    printf("\n[M2] CarrotTD %s. LCD=0x%04X Scan=%u Calib=%s\n",
+           is_reset_boot ? "Reset" : "Booted",
            (unsigned int)lcdid, (unsigned int)LCD_SCAN_MODE,
            XPT2046_HasFlashCalib() ? "FLASH" : "DEFAULT");
 
@@ -514,6 +591,8 @@ static void Task_Input(void *p_arg)
     uint8_t         touch_down_cnt = 0u;
     uint8_t         touch_up_cnt = 0u;
     uint8_t         touch_latched = 0u;
+    int16_t         last_x = 0;
+    int16_t         last_y = 0;
     uint8_t         k1_cnt = 0u, k1_latched = 0u;
     uint16_t        k2_hold_cnt = 0u;
     uint8_t         k2_long_sent = 0u;
@@ -523,6 +602,8 @@ static void Task_Input(void *p_arg)
     for (;;) {
         if (!s_calibrating) {
             if (XPT2046_ReadPoint(&pt)) {
+                last_x = pt.x;
+                last_y = pt.y;
                 touch_up_cnt = 0u;
                 if (!touch_latched) {
                     touch_down_cnt++;
@@ -537,6 +618,7 @@ static void Task_Input(void *p_arg)
                     touch_up_cnt++;
                     if (touch_up_cnt >= 2u) {
                         touch_latched = 0u;
+                        PostInputEvent(EVT_TOUCH_UP, last_x, last_y);
                     }
                 }
             }
@@ -585,6 +667,7 @@ static void Task_GameLogic(void *p_arg)
     CPU_TS        ts;
     InputEvent_t *p_evt;
     GamePlayState_t prev_st;
+    uint8_t need_post;
 
     (void)p_arg;
 
@@ -615,10 +698,14 @@ static void Task_GameLogic(void *p_arg)
 
             if (p_evt->type == EVT_TOUCH_DOWN) {
                 GameCore_HandleTouch(p_evt->x, p_evt->y);
+            } else if (p_evt->type == EVT_TOUCH_UP) {
+                GameCore_HandleTouchUp(p_evt->x, p_evt->y);
             } else if (p_evt->type == EVT_KEY1) {
                 GameCore_TogglePause();
-            } else if (p_evt->type == EVT_KEY2_SHORT) {
+            } else if (p_evt->type == EVT_SPEED) {
                 GameCore_ToggleSpeed();
+            } else if (p_evt->type == EVT_KEY2_SHORT) {
+                GameCore_ToggleMute();
             } else if (p_evt->type == EVT_KEY2_LONG) {
                 if (g_game.state == GAME_STATE_RUNNING) {
                     g_game.state = GAME_STATE_PAUSED;
@@ -640,7 +727,10 @@ static void Task_GameLogic(void *p_arg)
                 GameAudio_Play(AUDIO_SFX_UPGRADE);
             } else if (p_evt->type == EVT_WIFI_SPAWN) {
                 (void)GameCore_WifiSpawn((MonsterType_t)p_evt->x);
+            } else if (p_evt->type == EVT_GAMEPAD) {
+                GameCore_HandleGamepad((GamepadKey_t)p_evt->x);
             }
+            p_evt->in_use = 0u;
         }
 
         GameCore_Step();
@@ -648,22 +738,14 @@ static void Task_GameLogic(void *p_arg)
             SyncGameFlags(g_game.state);
         }
         SyncGameBgm();
+        /* Only this task posts. The renderer consumes the pending flag under
+         * the same mutex, keeping at most one request while it is drawing. */
+        need_post = (uint8_t)(!s_render_pending && (s_calib_req || g_game.any_dirty ||
+                              g_game.full_redraw || g_game.hud_dirty ||
+                              g_game.banner_dirty || g_game.title_dirty));
+        if (need_post) { s_render_pending = 1u; }
         GameUnlock();
-
-        /* Coalesce render semaphore so heavy frames never build up a burst backlog */
-        {
-            uint8_t need_post = 0u;
-            CPU_SR_ALLOC();
-            CPU_CRITICAL_ENTER();
-            if (!s_render_pending) {
-                s_render_pending = 1u;
-                need_post = 1u;
-            }
-            CPU_CRITICAL_EXIT();
-            if (need_post) {
-                OSSemPost(&s_render_sem, OS_OPT_POST_1, &err);
-            }
-        }
+        if (need_post) { OSSemPost(&s_render_sem, OS_OPT_POST_1, &err); }
     }
 }
 
@@ -671,41 +753,45 @@ static void Task_Render(void *p_arg)
 {
     OS_ERR  err;
     CPU_TS  ts;
-    uint8_t need_draw;
+    OS_TICK start, elapsed;
 
     (void)p_arg;
 
-    GameLock();
-    LcdLock();
-    GameRender_DrawFullScreen();
-    LcdUnlock();
-    GameUnlock();
-
     for (;;) {
         OSSemPend(&s_render_sem, 0u, OS_OPT_PEND_BLOCKING, &ts, &err);
-        if (err != OS_ERR_NONE) {
-            continue;
-        }
-        s_render_pending = 0u;
+        if (err != OS_ERR_NONE) { continue; }
 
+        GameLock();
+        s_render_pending = 0u;
         if (s_calib_req) {
             s_calib_req = 0u;
+            GameUnlock();
             RunInteractiveCalib();
             continue;
         }
 
-        GameLock();
-        need_draw = (uint8_t)(g_game.any_dirty || g_game.full_redraw ||
-                              g_game.hud_dirty || g_game.banner_dirty ||
-                              g_game.title_dirty);
-        if (need_draw) {
-            LcdLock();
-            GameRender_RenderFrame();
-            LcdUnlock();
-        }
+        LcdLock();
+        GameRender_CaptureFrame();
         GameUnlock();
-
+        start = OSTimeGet(&err);
+        GameRender_RenderFrame();
+        elapsed = OSTimeGet(&err) - start;
+        LcdUnlock();
         s_frame_count++;
+        if (elapsed > s_max_draw_ticks) { s_max_draw_ticks = elapsed; }
+
+        /* Reserve headroom on sustained heavy frames. A 31 ms render can
+         * saturate the CPU even before the next 33 ms request is pending. */
+#if OS_CFG_STAT_TASK_EN > 0u
+        if ((elapsed >= 25u) && (OSStatTaskCPUUsage >= 8000u)) {
+            OS_TICK rest = elapsed / 3u;
+            OSTimeDly((rest > 12u) ? 12u : rest, OS_OPT_TIME_DLY, &err);
+            continue;
+        }
+#endif
+        if (s_render_pending && (elapsed >= APP_GAME_TICK_MS)) {
+            OSTimeDly(6u, OS_OPT_TIME_DLY, &err);
+        }
     }
 }
 
@@ -713,6 +799,7 @@ static void Task_Monitor(void *p_arg)
 {
     OS_ERR   err;
     uint16_t frames;
+    OS_TICK max_draw;
     uint16_t fps;
     uint16_t cpu_pct;
     uint16_t gold;
@@ -739,6 +826,8 @@ static void Task_Monitor(void *p_arg)
         }
 
         CPU_CRITICAL_ENTER();
+        max_draw = s_max_draw_ticks;
+        s_max_draw_ticks = 0u;
         frames = s_frame_count;
         s_frame_count = 0u;
         CPU_CRITICAL_EXIT();
@@ -770,9 +859,9 @@ static void Task_Monitor(void *p_arg)
             LcdUnlock();
         }
 
-        printf("[M2] W=%u/%u HP=%u G=%u FPS=%u CPU=%u%%\n",
+        printf("[M2] W=%u/%u HP=%u G=%u FPS=%u CPU=%u%% DrawMax=%lums\n",
                (unsigned int)wave, (unsigned int)GAME_TOTAL_WAVES,
                (unsigned int)hp, (unsigned int)gold,
-               (unsigned int)fps, (unsigned int)cpu_pct);
+               (unsigned int)fps, (unsigned int)cpu_pct, (unsigned long)max_draw);
     }
 }

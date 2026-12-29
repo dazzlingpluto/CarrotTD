@@ -52,6 +52,10 @@ static volatile uint8_t  s_cmd_ring[AUDIO_CMD_RING_SIZE];
 static volatile uint8_t  s_cmd_head = 0u;
 static volatile uint8_t  s_cmd_tail = 0u;
 static volatile uint16_t s_master_vol_q8 = 115u;
+static volatile uint8_t  s_master_vol_pct = AUDIO_DEFAULT_VOL_PCT;
+static volatile uint8_t  s_sfx_enabled = 1u;
+static volatile uint8_t  s_bgm_enabled = 1u;
+static volatile uint8_t  s_muted = 0u;
 static volatile uint8_t  s_stop_all_req = 0u;
 static uint32_t          s_audio_ms = 0u;
 static uint32_t          s_audio_ms_rem = 0u;
@@ -81,6 +85,10 @@ static BgmTrackEntry_t         s_bgm_track_info;
 static uint32_t                s_bgm_read_offset = 0u;
 static GameAudioUploadReqCb_t  s_upload_cb = 0;
 
+/* The decoder and mixer run inside the DMA interrupt, including in
+ * debug builds. Keep this hot path optimized on the Cortex-M3. */
+#pragma push
+#pragma O2
 static int16_t ImaAdpcmStep(uint8_t nibble, int32_t *pred_p, int8_t *step_idx_p)
 {
     int32_t step;
@@ -252,7 +260,9 @@ static void StartSfxVoice(uint8_t sfx_id)
 
 static void AudioDmaFillCallback(int16_t *stereo_buf, uint16_t frame_count)
 {
-    uint8_t  any_active;
+    AudioVoice_t *active[AUDIO_MAX_VOICES];
+    uint8_t  active_count = 0u;
+    int32_t  bgm_gain;
     uint8_t  bgm_on;
     uint8_t  v_idx;
     uint8_t  tail;
@@ -280,43 +290,40 @@ static void AudioDmaFillCallback(int16_t *stereo_buf, uint16_t frame_count)
     }
     s_cmd_tail = tail;
 
-    bgm_on = (uint8_t)((s_bgm_playing != 0u) && (s_bgm_paused == 0u));
-    any_active = bgm_on;
-    if (any_active == 0u) {
+    bgm_on = (uint8_t)((s_muted == 0u) && (s_bgm_playing != 0u) && (s_bgm_paused == 0u) && (s_bgm_enabled != 0u));
+    /* The ISR is the sole voice consumer. Select active channels once per
+     * half-buffer instead of scanning four slots for every stereo sample. */
+    if ((s_muted == 0u) && (s_sfx_enabled != 0u)) {
         for (v_idx = 0u; v_idx < AUDIO_MAX_VOICES; v_idx++) {
-            if (s_voices[v_idx].active != 0u) {
-                any_active = 1u;
-                break;
-            }
+            if (s_voices[v_idx].active) { active[active_count++] = &s_voices[v_idx]; }
         }
     }
 
-    if (any_active == 0u) {
-        for (i = 0u; i < (uint16_t)(frame_count * 2u); i++) {
-            stereo_buf[i] = 0;
-        }
+    if (!bgm_on && !active_count) {
+        memset(stereo_buf, 0, frame_count * 2u * sizeof(*stereo_buf));
     } else {
         vol_q8 = s_master_vol_q8;
+        bgm_gain = (int32_t)s_bgm_gain_q8 * (int32_t)s_bgm_vol_q8;
         for (i = 0u; i < frame_count; i++) {
             mix = 0;
-            for (v_idx = 0u; v_idx < AUDIO_MAX_VOICES; v_idx++) {
-                AudioVoice_t *v = &s_voices[v_idx];
-                if (v->active != 0u) {
-                    if (v->sample_pos >= v->total_samples) {
-                        v->active = 0u;
-                    } else {
-                        sample = (int32_t)ImaAdpcmDecodeSample(v);
-                        mix += (sample * (int32_t)v->gain_q8) >> 8;
-                        if (v->sample_pos >= v->total_samples) {
-                            v->active = 0u;
-                        }
-                    }
+            v_idx = 0u;
+            while (v_idx < active_count) {
+                AudioVoice_t *v = active[v_idx];
+                if (v->sample_pos < v->total_samples) {
+                    sample = (int32_t)ImaAdpcmDecodeSample(v);
+                    mix += (sample * (int32_t)v->gain_q8) >> 8;
+                }
+                if (v->sample_pos >= v->total_samples) {
+                    v->active = 0u;
+                    active[v_idx] = active[--active_count];
+                } else {
+                    v_idx++;
                 }
             }
 
-            if ((s_bgm_playing != 0u) && (s_bgm_paused == 0u)) {
+            if (bgm_on != 0u) {
                 bgm_s = (int32_t)BgmDecodeSample();
-                bgm_s = (bgm_s * (int32_t)s_bgm_gain_q8 * (int32_t)s_bgm_vol_q8) >> 16;
+                bgm_s = (bgm_s * bgm_gain) >> 16;
                 mix += bgm_s;
             }
 
@@ -337,6 +344,8 @@ static void AudioDmaFillCallback(int16_t *stereo_buf, uint16_t frame_count)
     s_audio_ms += s_audio_ms_rem / GAME_SFX_SAMPLE_RATE;
     s_audio_ms_rem %= GAME_SFX_SAMPLE_RATE;
 }
+
+#pragma pop
 
 static uint16_t BgmRingFreeBytes(void)
 {
@@ -457,7 +466,7 @@ static void Task_Bgm(void *p_arg)
             }
         }
 
-        if ((s_bgm_playing != 0u) && (s_bgm_paused == 0u) && (s_bgm_eof_reached == 0u)) {
+        if ((s_bgm_playing != 0u) && (s_bgm_paused == 0u) && (s_bgm_enabled != 0u) && (s_bgm_eof_reached == 0u)) {
             while ((BgmRingFreeBytes() >= BGM_CHUNK_SIZE) && (s_bgm_eof_reached == 0u)) {
                 BgmPushChunkFromFlash(BGM_CHUNK_SIZE);
             }
@@ -496,6 +505,9 @@ void GameAudio_Init(void)
 
     s_cmd_head        = 0u;
     s_cmd_tail        = 0u;
+    s_sfx_enabled     = 1u;
+    s_bgm_enabled     = 1u;
+    s_muted           = 0u;
     s_stop_all_req    = 0u;
     s_audio_ms        = 0u;
     s_audio_ms_rem    = 0u;
@@ -536,7 +548,7 @@ void GameAudio_Play(AudioSfxId_t sfx)
     uint8_t next_head;
     CPU_SR_ALLOC();
 
-    if (sfx >= AUDIO_SFX_COUNT) {
+    if ((sfx >= AUDIO_SFX_COUNT) || (s_sfx_enabled == 0u) || (s_muted != 0u)) {
         return;
     }
 
@@ -554,7 +566,66 @@ void GameAudio_SetVolume(uint8_t pct)
     if (pct > 100u) {
         pct = 100u;
     }
+    s_master_vol_pct = pct;
     s_master_vol_q8 = (uint16_t)(((uint32_t)pct * 255u + 50u) / 100u);
+}
+
+uint8_t GameAudio_GetVolume(void)
+{
+    return s_master_vol_pct;
+}
+
+void GameAudio_SetSfxEnabled(uint8_t en)
+{
+    CPU_SR_ALLOC();
+
+    s_sfx_enabled = (en != 0u) ? 1u : 0u;
+    if (s_sfx_enabled == 0u) {
+        CPU_CRITICAL_ENTER();
+        s_cmd_head = 0u;
+        s_cmd_tail = 0u;
+        s_stop_all_req = 1u;
+        CPU_CRITICAL_EXIT();
+    }
+}
+
+uint8_t GameAudio_GetSfxEnabled(void)
+{
+    return s_sfx_enabled;
+}
+
+void GameAudio_SetBgmEnabled(uint8_t en)
+{
+    s_bgm_enabled = (en != 0u) ? 1u : 0u;
+}
+
+uint8_t GameAudio_GetBgmEnabled(void)
+{
+    return s_bgm_enabled;
+}
+
+void GameAudio_SetMuted(uint8_t muted)
+{
+    CPU_SR_ALLOC();
+
+    s_muted = (muted != 0u) ? 1u : 0u;
+    if (s_muted != 0u) {
+        CPU_CRITICAL_ENTER();
+        s_cmd_head = 0u;
+        s_cmd_tail = 0u;
+        s_stop_all_req = 1u;
+        CPU_CRITICAL_EXIT();
+    }
+}
+
+uint8_t GameAudio_IsMuted(void)
+{
+    return s_muted;
+}
+
+void GameAudio_ToggleMute(void)
+{
+    GameAudio_SetMuted((s_muted == 0u) ? 1u : 0u);
 }
 
 void GameAudio_SetBgmVolume(uint8_t pct)

@@ -1,0 +1,65 @@
+天际  |  原图裁片和透明选区
+
+14 组。raw_crops 保留矩形内全部像素，transparent_png 仅保留选区。两者同名同尺寸。
+
+04–08 来自项目原有天际第 1 关实战截图，b 表示右侧同类物件。16–21 来自手机版帮助页的天际怪物图鉴。
+
+来源路径以 CarrotTD_Art 为根。四个数依次是原截图中的左、上、宽、高，原点为左上角，单位为像素。未使用 AI 重绘或补全。
+
+04_balloon_basket.png 气球篮  · 关卡障碍物
+  sky_ui_map_towers/04_raw_crops/sky_level1_original.png
+  454, 90, 174, 187
+
+05_ringed_planet.png 左侧星球  · 关卡障碍物
+  sky_ui_map_towers/04_raw_crops/sky_level1_original.png
+  356, 275, 99, 77
+
+05b_ringed_planet_right.png 右侧星球  · 关卡障碍物
+  sky_ui_map_towers/04_raw_crops/sky_level1_original.png
+  626, 275, 99, 77
+
+06_rainbow_bridge.png 彩虹  · 关卡障碍物
+  sky_ui_map_towers/04_raw_crops/sky_level1_original.png
+  459, 448, 163, 89
+
+07_big_cloud.png 左侧大云  · 关卡障碍物
+  sky_ui_map_towers/04_raw_crops/sky_level1_original.png
+  269, 116, 177, 126
+
+07b_big_cloud_right.png 右侧大云  · 关卡障碍物
+  sky_ui_map_towers/04_raw_crops/sky_level1_original.png
+  629, 116, 177, 126
+
+08_small_cloud.png 左侧小云  · 关卡障碍物
+  sky_ui_map_towers/04_raw_crops/sky_level1_original.png
+  179, 370, 92, 71
+
+08b_small_cloud_right.png 右侧小云  · 关卡障碍物
+  sky_ui_map_towers/04_raw_crops/sky_level1_original.png
+  809, 370, 92, 71
+
+16_purple_cyclops_star.png 紫色独眼星  · 图鉴怪物
+  menus_and_screens/05_raw_refs/ref_04_about_monsters.jpg
+  402, 274, 174, 186
+
+17_bubble_monster.png 气泡小怪  · 图鉴怪物
+  menus_and_screens/05_raw_refs/ref_04_about_monsters.jpg
+  494, 195, 190, 207
+  左侧及右下被其他怪物遮挡，泡罩内仍是图鉴的原始底色。
+
+18_little_hand_monster.png 小手怪  · 图鉴怪物
+  menus_and_screens/05_raw_refs/ref_04_about_monsters.jpg
+  568, 299, 187, 170
+
+19_yellow_rascal_monster.png 黄色飞行怪  · 图鉴怪物
+  menus_and_screens/05_raw_refs/ref_04_about_monsters.jpg
+  795, 164, 281, 165
+  下方被蓝色飞行怪遮挡。
+
+20_blue_bird_monster.png 蓝色飞行怪  · 图鉴怪物
+  menus_and_screens/05_raw_refs/ref_04_about_monsters.jpg
+  940, 283, 204, 154
+
+21_green_cat_monster.png 绿色巨怪  · 图鉴怪物
+  menus_and_screens/05_raw_refs/ref_04_about_monsters.jpg
+  1203, 157, 383, 313

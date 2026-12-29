@@ -15,6 +15,8 @@
   ******************************************************************************
   */ 
 #include "./font/fonts.h"
+
+/* Separate optional fonts and their tables so the linker can omit unused sizes. */
 /*
  * ³£ÓÃASCII±í£¬Æ«ÒÆÁ¿32£¬´óĞ¡:16£¨¸ß¶È£©* 8 £¨¿í¶È£©
  */
@@ -119,7 +121,7 @@ const uint8_t ASCII8x16_Table [ ] = {       //@conslons×ÖÌå£¬ÒõÂëµãÕó¸ñÊ½£¬ÖğĞĞË
 /*
  * ³£ÓÃASCII±í£¬Æ«ÒÆÁ¿32£¬´óĞ¡:24£¨¸ß¶È£©* 16 £¨¿í¶È£©
  */
-const uint8_t ASCII16x24_Table [ ] = {       //@conslons×ÖÌå£¬ÒõÂëµãÕó¸ñÊ½£¬ÖğĞĞË³ÏòÈ¡Ãş
+const uint8_t ASCII16x24_Table [ ] __attribute__((section(".rodata.ascii16x24"))) = {       //@conslons×ÖÌå£¬ÒõÂëµãÕó¸ñÊ½£¬ÖğĞĞË³ÏòÈ¡Ãş
 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
@@ -410,7 +412,7 @@ const uint8_t ASCII16x24_Table [ ] = {       //@conslons×ÖÌå£¬ÒõÂëµãÕó¸ñÊ½£¬ÖğĞĞ
 /*
  * ³£ÓÃASCII±í£¬Æ«ÒÆÁ¿32£¬´óĞ¡:32£¨¸ß¶È£©* 24 £¨¿í¶È£©
  */
-const uint8_t ASCII24x32_Table [ ] = {       //@conslons×ÖÌå£¬ÒõÂëµãÕó¸ñÊ½£¬ÖğĞĞË³ÏòÈ¡Ãş
+const uint8_t ASCII24x32_Table [ ] __attribute__((section(".rodata.ascii24x32"))) = {       //@conslons×ÖÌå£¬ÒõÂëµãÕó¸ñÊ½£¬ÖğĞĞË³ÏòÈ¡Ãş
 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
 0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,
@@ -990,13 +992,13 @@ sFONT Font8x16 = {
   16, /* Height */
 };
 
-sFONT Font16x24 = {
+sFONT Font16x24 __attribute__((section(".data.font16x24"))) = {
   ASCII16x24_Table, 
   16, /* Width */
   24, /* Height */
 };
 
-sFONT Font24x32 = {
+sFONT Font24x32 __attribute__((section(".data.font24x32"))) = {
   ASCII24x32_Table, 
   24, /* Width */
   32, /* Height */

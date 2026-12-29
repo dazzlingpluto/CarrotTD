@@ -125,7 +125,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="3dp"
-                        android:text="已配对 HC-04D / HC-05 · 延迟最低"
+                        android:text="已配对 HC-04 / HC-04D · 延迟最低"
                         android:textColor="@color/text_sub"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -320,22 +320,27 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <!-- 预览入口 + 底部个人标识 -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnPreviewEnter"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
+        <!-- Xbox 手柄连接指引入口 -->
+        <TextView
+            android:id="@+id/pillConnectGamepad"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:layout_marginTop="18dp"
-            android:text="暂不连接，先预览界面 ›"
+            android:layout_height="34dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_tag_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:text="🎮 Xbox 手柄怎么连？点击查看"
             android:textColor="@color/sky_cyan"
-            android:textSize="13sp"
-            app:rippleColor="#220EA5E9" />
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
+        <!-- 底部个人标识 -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="10dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
             <ImageView
@@ -347,7 +352,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
-                android:text="dazzlingpluto · v1.3"
+                android:text="dazzlingpluto · v1.6"
                 android:textColor="@color/text_hint"
                 android:textSize="11sp" />
         </LinearLayout>

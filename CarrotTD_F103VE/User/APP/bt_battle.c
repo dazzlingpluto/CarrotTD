@@ -1,5 +1,7 @@
 #include "includes.h"
 #include "bt_battle.h"
+#include "game_audio.h"
+#include "game_core.h"
 
 #define BT_LINE_CAP     64u
 
@@ -36,7 +38,7 @@ static void BtSendSnap(void)
     }
 
     sprintf(s_bt_tx,
-            "{\"m\":%u,\"st\":%u,\"hp\":%u,\"t\":%u,\"en\":%u,\"g\":%u,\"w\":%u,\"sp\":%u,\"k\":%u}\n",
+            "{\"m\":%u,\"st\":%u,\"hp\":%u,\"t\":%u,\"en\":%u,\"g\":%u,\"w\":%u,\"sp\":%u,\"k\":%u,\"v\":%u}\n",
             (unsigned int)snap.mode,
             (unsigned int)snap.state,
             (unsigned int)snap.hp,
@@ -45,7 +47,8 @@ static void BtSendSnap(void)
             (unsigned int)snap.gold,
             (unsigned int)snap.wave,
             (unsigned int)snap.speed_mult,
-            (unsigned int)snap.kills);
+            (unsigned int)snap.kills,
+            (unsigned int)snap.volume);
 
     BT_HC04_SendString(s_bt_tx);
 }
@@ -54,6 +57,9 @@ static void HandleBtCommand(const char *raw)
 {
     char c0;
     char c1;
+    int  vol;
+    uint8_t gp_key;
+    uint8_t is_dir;
 
     while ((*raw == ' ') || (*raw == '\t')) {
         raw++;
@@ -77,6 +83,35 @@ static void HandleBtCommand(const char *raw)
             BtDelayMs(40u);
         }
         BtSendSnap();
+    } else if ((c0 == 'V') && (raw[1] >= '0') && (raw[1] <= '9')) {
+        vol = atoi(raw + 1);
+        if (vol < 0) {
+            vol = 0;
+        } else if (vol > 100) {
+            vol = 100;
+        }
+        GameAudio_SetVolume((uint8_t)vol);
+        return;
+    } else if (c0 == 'G') {
+        gp_key = 0u;
+        is_dir = 0u;
+        if (c1 == 'U')      { gp_key = (uint8_t)GP_KEY_UP;    is_dir = 1u; }
+        else if (c1 == 'D') { gp_key = (uint8_t)GP_KEY_DOWN;  is_dir = 1u; }
+        else if (c1 == 'L') { gp_key = (uint8_t)GP_KEY_LEFT;  is_dir = 1u; }
+        else if (c1 == 'R') { gp_key = (uint8_t)GP_KEY_RIGHT; is_dir = 1u; }
+        else if (c1 == 'A') { gp_key = (uint8_t)GP_KEY_A; }
+        else if (c1 == 'B') { gp_key = (uint8_t)GP_KEY_B; }
+        else if (c1 == 'X') { gp_key = (uint8_t)GP_KEY_X; }
+        else if (c1 == 'Y') { gp_key = (uint8_t)GP_KEY_Y; }
+
+        if ((gp_key != 0u) && (s_bt_post_fn != 0)) {
+            s_bt_post_fn(WIFI_EVT_GAMEPAD, gp_key);
+            if (is_dir != 0u) {
+                return;
+            }
+            BtDelayMs(35u);
+            BtSendSnap();
+        }
     } else if (c0 == 'P') {
         if (s_bt_post_fn != 0) {
             s_bt_post_fn(WIFI_EVT_PAUSE, 0u);
@@ -143,7 +178,7 @@ static void Task_BT(void *p_arg)
     for (;;) {
         if (BT_HC04_WaitRx(200u)) {
             /* Brief settle so a short command finishes arriving over 9600 bps */
-            BtDelayMs(15u);
+            BtDelayMs(8u);
             ProcessBtRxBytes();
             push_div = 0u;
         } else {

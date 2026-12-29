@@ -20,6 +20,11 @@
 					else		\
 					GPIO_ResetBits(BEEP_GPIO_PORT,BEEP_GPIO_PIN)
 
+/* JP2 C6: MH-FMD at 3V3, active low. PA8 is active high. */
+#define BEEP_EXT_GPIO_PORT  GPIOC
+#define BEEP_EXT_GPIO_CLK   RCC_APB2Periph_GPIOC
+#define BEEP_EXT_GPIO_PIN   GPIO_Pin_6
 void BEEP_GPIO_Config(void);
+void BEEP_SetPair(uint8_t on);
 					
 #endif /* __BEEP_H */

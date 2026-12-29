@@ -5,17 +5,23 @@ import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothDevice
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.provider.Settings
 import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.ArrayAdapter
+import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -39,13 +45,24 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var btManager: Hc04BluetoothManager
     private lateinit var wifiClient: WifiBattleClient
+    private lateinit var gamepadController: XboxGamepadController
 
     private var transportMode = TransportMode.SPP
     private var pendingMode: TransportMode? = null
     private var currentScreen = Screen.CONNECT
     private var connectedLabel = "未连接"
     private var wifiOnline = false
-    private var previewMode = false
+    companion object {
+        private const val VOLUME_SYNC_LOCK_MS = 1600L
+        private const val VOLUME_DRAG_THROTTLE_MS = 200L
+    }
+
+    private var isDraggingVolume = false
+    private var lastVolumeSendMs = 0L
+    private var volumeLockUntilMs = 0L
+    private var lastNonZeroVolume = 45
+    private var isGamepadConnected = false
+    private var gamepadDeviceName: String? = null
     private var lastSnap = GameSnap()
     private var prevHp = 10
     private var lastWaveRendered = -1
@@ -82,6 +99,7 @@ class MainActivity : AppCompatActivity() {
         )
 
         initTransports()
+        initGamepad()
         setupConnectScreen()
         setupHomeScreen()
         setupBattleScreen()
@@ -93,17 +111,110 @@ class MainActivity : AppCompatActivity() {
         showScreen(Screen.CONNECT, animate = false)
     }
 
+    override fun onResume() {
+        super.onResume()
+        gamepadController.start()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        gamepadController.stop()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         floatAnimator?.cancel()
+        gamepadController.stop()
         btManager.disconnect()
         wifiClient.stop()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (currentScreen != Screen.CONNECT && isTransportReady() &&
+            gamepadController.handleKeyEvent(event)
+        ) {
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (currentScreen != Screen.CONNECT && isTransportReady() &&
+            gamepadController.handleMotionEvent(event)
+        ) {
+            return true
+        }
+        return super.dispatchGenericMotionEvent(event)
+    }
+
+    private fun initGamepad() {
+        gamepadController = XboxGamepadController(
+            context = this,
+            onAction = { action -> onGamepadAction(action) },
+            onConnectionChanged = { connected, name ->
+                isGamepadConnected = connected
+                gamepadDeviceName = name
+                updateGamepadBadges()
+            }
+        )
+        updateGamepadBadges()
+    }
+
+    private fun updateGamepadBadges() {
+        if (isGamepadConnected) {
+            binding.screenHome.pillGamepadStatus.text = "🎮 Xbox 已连"
+            binding.screenHome.pillGamepadStatus.alpha = 1.0f
+            binding.screenConnect.pillConnectGamepad.text =
+                "🎮 已连接手柄：${gamepadDeviceName ?: "Xbox"}"
+        } else {
+            binding.screenHome.pillGamepadStatus.text = "🎮 连接手柄"
+            binding.screenHome.pillGamepadStatus.alpha = 0.88f
+            binding.screenConnect.pillConnectGamepad.text =
+                "🎮 Xbox 手柄怎么连？点击查看"
+        }
+    }
+
+    private fun onGamepadAction(action: XboxGamepadController.Action) {
+        when (currentScreen) {
+            Screen.HOME -> {
+                when (action) {
+                    XboxGamepadController.Action.UP -> sendSilentCommand("GU", "/g?k=U")
+                    XboxGamepadController.Action.DOWN -> sendSilentCommand("GD", "/g?k=D")
+                    XboxGamepadController.Action.LEFT -> sendSilentCommand("GL", "/g?k=L")
+                    XboxGamepadController.Action.RIGHT -> sendSilentCommand("GR", "/g?k=R")
+                    XboxGamepadController.Action.A -> sendSilentCommand("GA", "/g?k=A")
+                    XboxGamepadController.Action.B -> sendSilentCommand("GB", "/g?k=B")
+                    XboxGamepadController.Action.X -> sendSilentCommand("GX", "/g?k=X")
+                    XboxGamepadController.Action.Y -> sendSilentCommand("GY", "/g?k=Y")
+                    XboxGamepadController.Action.PAUSE -> sendAction("P", "/p", "已切换暂停 / 继续")
+                    XboxGamepadController.Action.SPEED -> sendAction("X", "/x", "已切换 1× / 2× 倍速")
+                }
+            }
+            Screen.BATTLE -> {
+                if (lastSnap.isRoundOver && action == XboxGamepadController.Action.A) {
+                    sendAction("M1", "/m?v=1", "新一局对抗开始！")
+                    return
+                }
+                when (action) {
+                    XboxGamepadController.Action.A ->
+                        deployMonster(MonsterInfo.ALL[0], monsterCards[0].ivMonSprite, monsterCards[0].btnDeploy)
+                    XboxGamepadController.Action.X ->
+                        deployMonster(MonsterInfo.ALL[1], monsterCards[1].ivMonSprite, monsterCards[1].btnDeploy)
+                    XboxGamepadController.Action.Y ->
+                        deployMonster(MonsterInfo.ALL[2], monsterCards[2].ivMonSprite, monsterCards[2].btnDeploy)
+                    XboxGamepadController.Action.PAUSE -> sendAction("P", "/p", "已切换暂停 / 继续")
+                    XboxGamepadController.Action.SPEED -> sendAction("X", "/x", "已切换 1× / 2× 倍速")
+                    XboxGamepadController.Action.B -> showScreen(Screen.HOME, animate = true)
+                    else -> Unit
+                }
+            }
+            Screen.CONNECT -> Unit
+        }
     }
 
     private fun initTransports() {
         btManager = Hc04BluetoothManager(this, object : Hc04BluetoothManager.Listener {
             override fun onConnected(deviceName: String, channel: String) {
-                previewMode = false
                 connectedLabel = "$channel · $deviceName"
                 setConnectingUi(false)
                 appendLog("已连接 $deviceName ($channel)")
@@ -117,7 +228,7 @@ class MainActivity : AppCompatActivity() {
             override fun onDisconnected(reason: String) {
                 setConnectingUi(false)
                 appendLog(reason)
-                if (transportMode != TransportMode.WIFI && !previewMode) {
+                if (transportMode != TransportMode.WIFI) {
                     connectedLabel = "未连接"
                     updateConnectionBadges()
                     if (currentScreen != Screen.CONNECT) {
@@ -149,7 +260,6 @@ class MainActivity : AppCompatActivity() {
                 val wasOnline = wifiOnline
                 wifiOnline = online
                 if (online) {
-                    previewMode = false
                     connectedLabel = "WiFi · 192.168.4.1"
                     setConnectingUi(false)
                     updateConnectionBadges()
@@ -193,14 +303,8 @@ class MainActivity : AppCompatActivity() {
             setConnectingUi(false)
             appendLog("已取消连接")
         }
-        btnPreviewEnter.setOnClickListener {
-            disconnectAll()
-            previewMode = true
-            connectedLabel = "预览模式"
-            updateConnectionBadges()
-            renderSnap(GameSnap(mode = 1, state = 0, hp = 10, timeLeft = 90, energy = 55, gold = 220, wave = 2, speedMult = 1, kills = 3))
-            showScreen(Screen.HOME, animate = true)
-            toast("已进入界面预览，连接开发板后即可实时操控")
+        pillConnectGamepad.setOnClickListener {
+            showGamepadDialog()
         }
     }
 
@@ -212,18 +316,15 @@ class MainActivity : AppCompatActivity() {
                     .setMessage("当前已连接：$connectedLabel\n确定断开并返回连接选择页吗？")
                     .setPositiveButton("断开并切换") { _, _ ->
                         disconnectAll()
-                        previewMode = false
                         showScreen(Screen.CONNECT, animate = true)
                     }
                     .setNegativeButton("取消", null)
                     .show()
             } else {
-                previewMode = false
                 showScreen(Screen.CONNECT, animate = true)
             }
         }
 
-        btnHomeLogs.setOnClickListener { showLogBottomSheet() }
         ivHomeCarrot.setOnClickListener {
             it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
             bounceView(it, 1.15f)
@@ -246,6 +347,117 @@ class MainActivity : AppCompatActivity() {
         btnHomeSpeed.setOnClickListener {
             sendAction("X", "/x", "已切换 1× / 2× 倍速")
         }
+
+        pillGamepadStatus.setOnClickListener {
+            showGamepadDialog()
+        }
+
+        tvHomeVolIcon.setOnClickListener {
+            if (!isTransportReady()) {
+                toast("请先连接开发板")
+                return@setOnClickListener
+            }
+            val target = if (sbHomeVolume.progress > 0) 0 else lastNonZeroVolume.coerceIn(10, 100)
+            volumeLockUntilMs = SystemClock.uptimeMillis() + VOLUME_SYNC_LOCK_MS
+            sbHomeVolume.progress = target
+            updateVolumeUi(target)
+            sendSilentCommand("V$target", "/v?p=$target")
+        }
+
+        sbHomeVolume.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                updateVolumeUi(progress)
+                if (progress > 0) {
+                    lastNonZeroVolume = progress
+                }
+                if (fromUser) {
+                    val now = SystemClock.uptimeMillis()
+                    volumeLockUntilMs = now + VOLUME_SYNC_LOCK_MS
+                    if (isTransportReady() && now - lastVolumeSendMs >= VOLUME_DRAG_THROTTLE_MS) {
+                        lastVolumeSendMs = now
+                        sendSilentCommand("V$progress", "/v?p=$progress")
+                    }
+                }
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                isDraggingVolume = true
+                volumeLockUntilMs = SystemClock.uptimeMillis() + VOLUME_SYNC_LOCK_MS
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                isDraggingVolume = false
+                val vol = seekBar?.progress ?: return
+                val now = SystemClock.uptimeMillis()
+                volumeLockUntilMs = now + VOLUME_SYNC_LOCK_MS
+                if (!isTransportReady()) {
+                    toast("请先连接开发板")
+                    return
+                }
+                lastVolumeSendMs = now
+                sendSilentCommand("V$vol", "/v?p=$vol")
+            }
+        })
+    }
+
+    private fun updateVolumeUi(vol: Int) {
+        val safeVol = vol.coerceIn(0, 100)
+        binding.screenHome.tvHomeVolPct.text = "$safeVol%"
+        binding.screenHome.tvHomeVolIcon.text = if (safeVol == 0) "🔇" else "🔊"
+    }
+
+    private fun openBluetoothSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+        } catch (_: Exception) {
+            toast("请手动打开手机「设置 → 蓝牙」配对 Xbox 手柄")
+        }
+    }
+
+    private fun showGamepadDialog() {
+        if (isGamepadConnected) {
+            showGamepadHelpDialog()
+            return
+        }
+        val guide = buildString {
+            append("Xbox 手柄是在「手机系统蓝牙」里配对，不会出现在 HC-04 列表里：\n\n")
+            append("1. 按住 Xbox 手柄顶部配对键 3 秒，直到西瓜灯快速闪烁；\n")
+            append("2. 点下方「打开系统蓝牙设置」，点击 Xbox Wireless Controller 配对（老款无蓝牙手柄可用 USB-C OTG 线直插手机）；\n")
+            append("3. 配对成功后切回本 APP，顶部会自动变成「🎮 Xbox 已连」，无需在 APP 内再次配对（手机蓝牙可同时连手柄和 HC-04）。")
+        }
+        AlertDialog.Builder(this)
+            .setTitle("连接 Xbox 手柄")
+            .setMessage(guide)
+            .setPositiveButton("打开系统蓝牙设置") { _, _ -> openBluetoothSettings() }
+            .setNeutralButton("查看键位") { _, _ -> showGamepadHelpDialog() }
+            .setNegativeButton("关闭", null)
+            .show()
+    }
+
+    private fun showGamepadHelpDialog() {
+        val msg = buildString {
+            if (isGamepadConnected) {
+                append("已连接：${gamepadDeviceName ?: "Xbox 手柄"}\n\n")
+            }
+            append("【单机防守模式（主页）】\n")
+            append("• 左摇杆 / 十字键：移动屏幕光标 / 切换菜单按钮\n")
+            append("• A：确认（开局 / 选格建塔 / 升级 / 锁障碍）\n")
+            append("• B：取消 / 关闭弹窗 / 隐藏光标\n")
+            append("• X：拆塔 / 切换障碍集火\n")
+            append("• Y：快速升级光标处炮塔\n")
+            append("• Menu (☰)：暂停/继续 · View/LB/RB：倍速\n\n")
+            append("【90s 双人对抗模式（战场页）】\n")
+            append("• A：派普通怪（20⚡） / 结算时再来一局\n")
+            append("• X：派敏捷怪（35⚡）\n")
+            append("• Y：派重甲 Boss（60⚡）\n")
+            append("• B：返回主页 · Menu：暂停 · View/LB/RB：倍速")
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Xbox 手柄键位说明")
+            .setMessage(msg)
+            .setPositiveButton("知道了", null)
+            .setNeutralButton("系统蓝牙设置") { _, _ -> openBluetoothSettings() }
+            .show()
     }
 
     private fun setupBattleScreen() = with(binding.screenBattle) {
@@ -271,7 +483,6 @@ class MainActivity : AppCompatActivity() {
                         if (isTransportReady()) {
                             binding.screenHome.pillConnStatus.performClick()
                         } else {
-                            previewMode = false
                             showScreen(Screen.CONNECT, animate = true)
                         }
                     }
@@ -346,9 +557,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun sendSilentCommand(btCmd: String, wifiPath: String) {
+        if (!isTransportReady()) return
+        if (transportMode == TransportMode.WIFI) {
+            wifiClient.request(wifiPath, silent = true)
+        } else {
+            btManager.sendCommand(btCmd)
+        }
+    }
+
     private fun sendAction(btCmd: String, wifiPath: String, okTip: String) {
         if (!isTransportReady()) {
-            toast(if (previewMode) "当前为预览模式，请先返回连接开发板" else "请先连接开发板")
+            toast("请先连接开发板")
             return
         }
         if (transportMode == TransportMode.WIFI) {
@@ -362,7 +582,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun deployMonster(info: MonsterInfo, spriteView: View?, btnView: View?) {
         if (!isTransportReady()) {
-            toast(if (previewMode) "预览模式无法派兵，请先连接开发板" else "请先连接开发板")
+            toast("请先连接开发板")
             return
         }
         if (!lastSnap.isVsMode) {
@@ -446,11 +666,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateConnectionBadges() {
-        val dotRes = when {
-            isTransportReady() -> R.drawable.bg_dot_on
-            previewMode -> R.drawable.bg_dot_preview
-            else -> R.drawable.bg_dot_off
-        }
+        val dotRes = if (isTransportReady()) R.drawable.bg_dot_on else R.drawable.bg_dot_off
         binding.screenHome.viewHomeDot.setBackgroundResource(dotRes)
         binding.screenHome.tvHomeConnLabel.text = connectedLabel
         binding.screenBattle.viewBattleDot.setBackgroundResource(dotRes)
@@ -476,6 +692,17 @@ class MainActivity : AppCompatActivity() {
             tvHomeKills.text = d.kills.toString()
             btnHomeSpeed.text = "${d.speedMult}× 倍速"
             tvVsEntryTag.text = if (d.isVsActive) "激战中 · 返回 ›" else "进入战场 ›"
+            if (d.volume in 0..100 && !isDraggingVolume &&
+                SystemClock.uptimeMillis() >= volumeLockUntilMs
+            ) {
+                if (sbHomeVolume.progress != d.volume) {
+                    sbHomeVolume.progress = d.volume
+                }
+                updateVolumeUi(d.volume)
+                if (d.volume > 0) {
+                    lastNonZeroVolume = d.volume
+                }
+            }
         }
 
         // Battle screen updates
@@ -508,7 +735,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Update monster cards wave HP & deploy availability
-        val canFight = (d.isVsActive || (previewMode && d.isVsMode && d.state == 0))
+        val canFight = d.isVsActive
         MonsterInfo.ALL.forEachIndexed { idx, info ->
             val card = monsterCards[idx]
             if (safeWave != lastWaveRendered) {
@@ -575,7 +802,7 @@ class MainActivity : AppCompatActivity() {
             "立即派出 · ${info.name}（${info.energyCost}⚡）"
         } else {
             when {
-                !isTransportReady() -> "预览模式 · 请先连接开发板"
+                !isTransportReady() -> "请先连接开发板"
                 !lastSnap.isVsMode -> "请先开始 90s 对抗模式"
                 lastSnap.state != 0 -> "当前${lastSnap.stateLabel}"
                 else -> "能量不足（差 ${info.energyCost - lastSnap.energy}⚡）"
@@ -613,15 +840,6 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("MissingPermission")
     private fun showPairedDeviceDialog() {
         val devices = btManager.getPairedDevicesSorted()
-        if (devices.isEmpty()) {
-            AlertDialog.Builder(this)
-                .setTitle("未找到已配对蓝牙")
-                .setMessage("请先在手机「系统设置 → 蓝牙」中配对 HC-04D（默认密码 1234），或选择「低功耗蓝牙 BLE」免配对扫描。")
-                .setPositiveButton("知道了", null)
-                .show()
-            return
-        }
-
         val labels = devices.map { "${it.name ?: "未命名设备"}\n${it.address}" }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle("选择已配对设备（SPP）")
@@ -660,19 +878,10 @@ class MainActivity : AppCompatActivity() {
 
         btManager.startBleScan { dev, rssi ->
             val name = dev.name
-            if (name.isNullOrBlank()) return@startBleScan
+            if (name.isNullOrBlank() || !btManager.isTargetHc04Device(name)) return@startBleScan
             if (seenAddr.add(dev.address)) {
-                val isHc = name.uppercase().let {
-                    it.contains("HC-04") || it.contains("HC04") || it.contains("HC-") || it.contains("JDY")
-                }
-                val label = "$name  (${rssi}dBm)\n${dev.address}"
-                if (isHc) {
-                    foundDevices.add(0, dev)
-                    foundLabels.add(0, "★ $label")
-                } else {
-                    foundDevices.add(dev)
-                    foundLabels.add(label)
-                }
+                foundDevices.add(dev)
+                foundLabels.add("$name  (${rssi}dBm)\n${dev.address}")
                 listAdapter.notifyDataSetChanged()
             }
         }

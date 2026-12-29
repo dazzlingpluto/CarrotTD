@@ -1,3 +1,4 @@
+#include "includes.h"
 #include "./flash/bsp_spi_flash.h"
 
 #define W25X_CMD_WRITE_ENABLE       0x06u
@@ -194,6 +195,90 @@ void SPI_Flash_ReadBuffer(uint32_t addr, uint8_t *buf, uint32_t len)
         buf[i] = FlashSendByte(W25X_DUMMY_BYTE);
     }
     FlashCsHigh();
+}
+
+/* UI reads are serialized with audio by the existing Flash mutex. On this
+ * F103 SPI1 uses DMA1 channel 2 (RX) and 3 (TX). I2S2 uses channel 5. */
+static OS_SEM s_rx_done;
+static uint8_t s_dma_ready;
+static volatile uint8_t s_rx_ok;
+static const uint8_t s_dummy = W25X_DUMMY_BYTE;
+
+void SPI_Flash_InitReadDma(void)
+{
+    OS_ERR err;
+    NVIC_InitTypeDef nvic;
+    OSSemCreate(&s_rx_done, (CPU_CHAR *)"SPI1 UI RX", 0u, &err);
+    if (err != OS_ERR_NONE) { return; }
+    RCC_AHBPeriphClockCmd(RCC_AHBPeriph_DMA1, ENABLE);
+    DMA1_Channel2->CCR = 0u;
+    DMA1_Channel3->CCR = 0u;
+    DMA1->IFCR = DMA_IFCR_CGIF2 | DMA_IFCR_CGIF3;
+    DMA1_Channel2->CPAR = (uint32_t)&SPI1->DR;
+    DMA1_Channel3->CPAR = (uint32_t)&SPI1->DR;
+    DMA1_Channel3->CMAR = (uint32_t)&s_dummy;
+    nvic.NVIC_IRQChannel = DMA1_Channel2_IRQn;
+    nvic.NVIC_IRQChannelPreemptionPriority = 6u;
+    nvic.NVIC_IRQChannelSubPriority = 0u;
+    nvic.NVIC_IRQChannelCmd = ENABLE;
+    NVIC_Init(&nvic);
+    s_dma_ready = 1u;
+}
+
+void SPI_Flash_RxDmaIRQ(void)
+{
+    OS_ERR err;
+    uint32_t status;
+    OSIntEnter();
+    status = DMA1->ISR;
+    DMA1->IFCR = DMA_IFCR_CGIF2;
+    if ((status & (DMA_ISR_TCIF2 | DMA_ISR_TEIF2)) != 0u) {
+        s_rx_ok = (uint8_t)((status & (DMA_ISR_TEIF2 | DMA_ISR_TEIF3)) == 0u);
+        (void)OSSemPost(&s_rx_done, OS_OPT_POST_1, &err);
+    }
+    OSIntExit();
+}
+
+void SPI_Flash_ReadUi(uint32_t addr, uint8_t *buf, uint32_t len)
+{
+    OS_ERR err;
+    CPU_TS ts;
+    uint32_t guard;
+    /* Only the UI's bounded tile/strip transfers run on this path. Keep
+     * startup probes, serial programming and scheduler-locked reads polled. */
+    if (!s_dma_ready || (buf == 0) || (len < 128u) || (len > 1024u) ||
+        (OSRunning != OS_STATE_OS_RUNNING) || (OSSchedLockNestingCtr != 0u)) {
+        SPI_Flash_ReadBuffer(addr, buf, len);
+        return;
+    }
+
+    s_rx_ok = 0u;
+    DMA1_Channel2->CMAR = (uint32_t)buf;
+    DMA1_Channel2->CNDTR = len;
+    DMA1_Channel3->CNDTR = len;
+    FlashCsLow();
+    (void)FlashSendByte(W25X_CMD_READ_DATA);
+    FlashSendAddr24(addr);
+    DMA1_Channel2->CCR = DMA_CCR1_MINC | DMA_CCR1_PL_1 | DMA_CCR1_TCIE |
+                         DMA_CCR1_TEIE | DMA_CCR1_EN;
+    DMA1_Channel3->CCR = DMA_CCR1_DIR | DMA_CCR1_PL_0 | DMA_CCR1_EN;
+    SPI1->CR2 |= SPI_CR2_RXDMAEN | SPI_CR2_TXDMAEN;
+    (void)OSSemPend(&s_rx_done, 10u, OS_OPT_PEND_BLOCKING, &ts, &err);
+    SPI1->CR2 &= ~(SPI_CR2_RXDMAEN | SPI_CR2_TXDMAEN);
+    DMA1_Channel3->CCR = 0u;
+    DMA1_Channel2->CCR = 0u;
+    DMA1->IFCR = DMA_IFCR_CGIF2 | DMA_IFCR_CGIF3;
+    guard = SPI_FLASH_TIMEOUT;
+    while ((SPI1->SR & SPI_SR_BSY) && (guard > 0u)) { guard--; }
+    FlashCsHigh();
+    if ((err != OS_ERR_NONE) || !s_rx_ok || !guard || (SPI1->SR & SPI_SR_OVR)) {
+        /* Drain DR/SR (including overrun) and retry the entire read. A late
+         * completion cannot satisfy a new request after DMA is disabled. */
+        s_dma_ready = 0u;
+        (void)SPI1->DR;
+        (void)SPI1->SR;
+        SPI_Flash_ReadBuffer(addr, buf, len);
+    }
 }
 
 void SPI_Flash_EraseSector4K(uint32_t addr)

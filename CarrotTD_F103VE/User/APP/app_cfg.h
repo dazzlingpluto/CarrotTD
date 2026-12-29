@@ -16,7 +16,7 @@
 /*
  * Task stack sizes (# of CPU_STK entries, 4 bytes each on Cortex-M3)
  */
-#define APP_TASK_START_STK_SIZE     128u
+#define APP_TASK_START_STK_SIZE     256u
 #define APP_TASK_INPUT_STK_SIZE     192u
 #define APP_TASK_WIFI_STK_SIZE      384u
 #define APP_TASK_GAMELOGIC_STK_SIZE 384u

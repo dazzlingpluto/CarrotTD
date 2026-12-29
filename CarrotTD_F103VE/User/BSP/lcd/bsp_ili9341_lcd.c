@@ -609,7 +609,7 @@ void ILI9341_Init ( void )
 	ILI9341_GPIO_Config ();
 	ILI9341_FSMC_Config ();
 	
-	ILI9341_BackLed_Control ( ENABLE );      //点亮LCD背光灯
+	ILI9341_BackLed_Control ( DISABLE );     //保持背光关闭，待首帧绘制完成后由上层点亮
 	ILI9341_Rst ();
 	ILI9341_REG_Config ();
 	

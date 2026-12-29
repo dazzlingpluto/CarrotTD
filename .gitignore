@@ -7,9 +7,18 @@ CarrotTD_Android/local.properties
 CarrotTD_Android/.idea/
 CarrotTD_Android/*.iml
 
-# Exclude older Android APKs (keep CarrotTD_Remote_v1.3.apk)
+# Intermediate Android APKs
 CarrotTD_Android/CarrotTD_Remote_v1.1.apk
 CarrotTD_Android/CarrotTD_Remote_v1.2.apk
+CarrotTD_Android/CarrotTD_Remote_v1.4.apk
+CarrotTD_Android/CarrotTD_Remote_v1.5.apk
+
+# Local documents and working files
+/.codex-*/
+*.docx
+*.pptx
+/Deliverables/*
+!/Deliverables/CarrotTD_Windows.zip
 
 # Keil MDK-ARM build outputs
 CarrotTD_F103VE/Project/RVMDK/Objects/

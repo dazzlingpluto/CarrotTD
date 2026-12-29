@@ -1,0 +1,21 @@
+沙漠  |  原图裁片和透明选区
+
+3 组。raw_crops 保留矩形内全部像素，transparent_png 仅保留选区。两者同名同尺寸。
+
+本组全部来自项目原有手机版选关封面，保留封面尺寸与遮挡。未提取关内背景或道路。
+
+来源路径以 CarrotTD_Art 为根。四个数依次是原截图中的左、上、宽、高，原点为左上角，单位为像素。未使用 AI 重绘或补全。
+
+cover_01_cactus.png 开花仙人掌  · 封面物件
+  menus_and_screens/05_raw_refs/ref_09_select_desert.jpg
+  1154, 620, 130, 108
+  底部在书签缝线前截断。
+
+cover_02_mummy.png 木乃伊怪  · 封面怪物
+  menus_and_screens/05_raw_refs/ref_09_select_desert.jpg
+  852, 544, 229, 196
+  保留木乃伊被仙人掌及台阶遮住后的可见区域。
+
+cover_03_horns.png 红角小黑怪  · 封面怪物
+  menus_and_screens/05_raw_refs/ref_09_select_desert.jpg
+  650, 466, 65, 65

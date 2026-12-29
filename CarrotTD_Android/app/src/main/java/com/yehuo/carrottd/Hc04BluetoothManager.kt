@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
 
 /**
  * 汇承 HC-04D（SPP + BLE 5.0 双模）蓝牙串口管理类：
- * - SPP 通道：标准串口 UUID (00001101-...)，适合已配对的 HC-04D / HC-05
+ * - SPP 通道：标准串口 UUID (00001101-...)，适合已配对的 HC-04 / HC-04D
  * - BLE 通道：自动识别 HC-04D 常用 FFE0/FFE1、FFF0/FFF1/FFF2 或任意可读写透传特征值
  */
 class Hc04BluetoothManager(
@@ -69,17 +69,17 @@ class Hc04BluetoothManager(
 
     fun isBluetoothEnabled(): Boolean = adapter?.isEnabled == true
 
+    fun isTargetHc04Device(name: String?): Boolean {
+        val n = name?.trim()?.uppercase() ?: return false
+        return n == "HC-04" || n == "HC-04D" || n.startsWith("HC-04") || n.startsWith("HC04")
+    }
+
     @SuppressLint("MissingPermission")
     fun getPairedDevicesSorted(): List<BluetoothDevice> {
         val paired = adapter?.bondedDevices?.toList().orEmpty()
-        return paired.sortedByDescending { dev ->
-            val n = (dev.name ?: "").uppercase()
-            when {
-                n.contains("HC-04") || n.contains("HC04") -> 3
-                n.contains("HC-05") || n.contains("HC05") || n.contains("JDY") -> 2
-                else -> 1
-            }
-        }
+        return paired
+            .filter { isTargetHc04Device(it.name) }
+            .sortedBy { (it.name ?: "").uppercase() }
     }
 
     @SuppressLint("MissingPermission")

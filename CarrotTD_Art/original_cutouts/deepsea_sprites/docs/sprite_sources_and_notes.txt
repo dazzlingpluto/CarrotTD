@@ -1,0 +1,24 @@
+深海  |  原图裁片和透明选区
+
+4 组。raw_crops 保留矩形内全部像素，transparent_png 仅保留选区。两者同名同尺寸。
+
+本组全部来自项目原有手机版选关封面，保留封面尺寸与遮挡。未提取关内背景或道路。
+
+来源路径以 CarrotTD_Art 为根。四个数依次是原截图中的左、上、宽、高，原点为左上角，单位为像素。未使用 AI 重绘或补全。
+
+cover_01_starfish.png 海星  · 封面物件
+  menus_and_screens/05_raw_refs/ref_10_select_deepsea.jpg
+  1131, 516, 111, 109
+
+cover_02_yellow_fish.png 黄色小鱼  · 封面物件
+  menus_and_screens/05_raw_refs/ref_10_select_deepsea.jpg
+  1047, 421, 91, 65
+
+cover_03_orange_fish.png 橙色小鱼  · 封面物件
+  menus_and_screens/05_raw_refs/ref_10_select_deepsea.jpg
+  1181, 345, 62, 43
+
+cover_04_hermit_crab.png 粉壳寄居蟹怪  · 封面怪物
+  menus_and_screens/05_raw_refs/ref_10_select_deepsea.jpg
+  795, 418, 300, 236
+  下边缘受到贝壳和珊瑚遮挡。

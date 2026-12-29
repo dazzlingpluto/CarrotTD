@@ -290,9 +290,10 @@ void  OS_StatTask (void  *p_arg)
 #endif
     OS_TCB      *p_tcb;
 #endif
-    OS_TICK      ctr_max;
-    OS_TICK      ctr_mult;
-    OS_TICK      ctr_div;
+    OS_TICK      last_tick;
+    OS_TICK      elapsed;
+    CPU_INT64U   idle;
+    CPU_INT64U   capacity;
     OS_ERR       err;
     OS_TICK      dly;
     CPU_TS       ts_start;
@@ -317,6 +318,7 @@ void  OS_StatTask (void  *p_arg)
         dly =  (OS_TICK)(OSCfg_TickRate_Hz / (OS_RATE_HZ)10);
     }
 
+    last_tick = OSTickCtr;
     while (DEF_ON) {
         ts_start        = OS_TS_GET();
 #ifdef  CPU_CFG_INT_DIS_MEAS_EN
@@ -324,34 +326,23 @@ void  OS_StatTask (void  *p_arg)
 #endif
 
         CPU_CRITICAL_ENTER();                               /* ----------------- OVERALL CPU USAGE ------------------ */
-        OSStatTaskCtrRun   = OSStatTaskCtr;                 /* Obtain the of the stat counter for the past .1 second  */
+        elapsed = OSTickCtr - last_tick;
+        last_tick = OSTickCtr;
+        OSStatTaskCtrRun   = OSStatTaskCtr;
         OSStatTaskCtr      = (OS_TICK)0;                    /* Reset the stat counter for the next .1 second          */
         CPU_CRITICAL_EXIT();
 
-        if (OSStatTaskCtrMax > OSStatTaskCtrRun) {          /* Compute CPU Usage with best resolution                 */
-            if (OSStatTaskCtrMax < 400000u) {                                        /*            1 to       400,000 */
-                ctr_mult = 10000u;
-                ctr_div  =     1u;
-            } else if (OSStatTaskCtrMax <   4000000u) {                              /*      400,000 to     4,000,000 */
-                ctr_mult =  1000u;
-                ctr_div  =    10u;
-            } else if (OSStatTaskCtrMax <  40000000u) {                              /*    4,000,000 to    40,000,000 */
-                ctr_mult =   100u;
-                ctr_div  =   100u;
-            } else if (OSStatTaskCtrMax < 400000000u) {                              /*   40,000,000 to   400,000,000 */
-                ctr_mult =    10u;
-                ctr_div  =  1000u;
-            } else {                                                                 /*  400,000,000 and up           */
-                ctr_mult =     1u;
-                ctr_div  = 10000u;
-            }
-            ctr_max            = OSStatTaskCtrMax / ctr_div;
-            OSStatTaskCPUUsage = (OS_CPU_USAGE)((OS_TICK)10000u - ctr_mult * OSStatTaskCtrRun / ctr_max);
+        /* Idle calibration covers dly ticks. A late wake-up can collect more
+         * idle iterations than calibration. Normalize by actual duration;
+         * a full idle interval means 0% busy, never 100%. One divide at 5 Hz. */
+        if ((elapsed != 0u) && (OSStatTaskCtrMax != 0u)) {
+            capacity = (CPU_INT64U)OSStatTaskCtrMax * elapsed;
+            idle     = (CPU_INT64U)OSStatTaskCtrRun * dly;
+            OSStatTaskCPUUsage = (idle >= capacity) ? 0u :
+                (OS_CPU_USAGE)(10000u - (idle * 10000u) / capacity);
             if (OSStatTaskCPUUsageMax < OSStatTaskCPUUsage) {
                 OSStatTaskCPUUsageMax = OSStatTaskCPUUsage;
             }
-        } else {
-            OSStatTaskCPUUsage = (OS_CPU_USAGE)10000u;
         }
 
         OSStatTaskHook();                                   /* Invoke user definable hook                             */

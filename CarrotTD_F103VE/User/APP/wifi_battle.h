@@ -8,6 +8,7 @@
 #define WIFI_EVT_MODE    3u
 #define WIFI_EVT_PAUSE   4u
 #define WIFI_EVT_SPEED   5u
+#define WIFI_EVT_GAMEPAD 6u
 
 typedef struct {
     uint8_t  mode;
@@ -17,6 +18,7 @@ typedef struct {
     uint8_t  time_left;
     uint8_t  energy;
     uint8_t  speed_mult;
+    uint8_t  volume;
     uint16_t gold;
     uint16_t kills;
 } WifiGameSnap_t;

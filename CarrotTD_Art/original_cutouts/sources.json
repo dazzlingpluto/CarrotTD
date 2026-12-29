@@ -1,0 +1,422 @@
+[
+  {
+    "file": "sky_sprites/transparent_png/04_balloon_basket.png",
+    "raw": "sky_sprites/raw_crops/04_balloon_basket.png",
+    "kind": "obstacle",
+    "title": "气球篮",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      454,
+      90,
+      174,
+      187
+    ],
+    "note": "",
+    "visible_pixels": 14894
+  },
+  {
+    "file": "sky_sprites/transparent_png/05_ringed_planet.png",
+    "raw": "sky_sprites/raw_crops/05_ringed_planet.png",
+    "kind": "obstacle",
+    "title": "左侧星球",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      356,
+      275,
+      99,
+      77
+    ],
+    "note": "",
+    "visible_pixels": 3704
+  },
+  {
+    "file": "sky_sprites/transparent_png/05b_ringed_planet_right.png",
+    "raw": "sky_sprites/raw_crops/05b_ringed_planet_right.png",
+    "kind": "obstacle",
+    "title": "右侧星球",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      626,
+      275,
+      99,
+      77
+    ],
+    "note": "",
+    "visible_pixels": 3704
+  },
+  {
+    "file": "sky_sprites/transparent_png/06_rainbow_bridge.png",
+    "raw": "sky_sprites/raw_crops/06_rainbow_bridge.png",
+    "kind": "obstacle",
+    "title": "彩虹",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      459,
+      448,
+      163,
+      89
+    ],
+    "note": "",
+    "visible_pixels": 7244
+  },
+  {
+    "file": "sky_sprites/transparent_png/07_big_cloud.png",
+    "raw": "sky_sprites/raw_crops/07_big_cloud.png",
+    "kind": "obstacle",
+    "title": "左侧大云",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      269,
+      116,
+      177,
+      126
+    ],
+    "note": "",
+    "visible_pixels": 13284
+  },
+  {
+    "file": "sky_sprites/transparent_png/07b_big_cloud_right.png",
+    "raw": "sky_sprites/raw_crops/07b_big_cloud_right.png",
+    "kind": "obstacle",
+    "title": "右侧大云",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      629,
+      116,
+      177,
+      126
+    ],
+    "note": "",
+    "visible_pixels": 13319
+  },
+  {
+    "file": "sky_sprites/transparent_png/08_small_cloud.png",
+    "raw": "sky_sprites/raw_crops/08_small_cloud.png",
+    "kind": "obstacle",
+    "title": "左侧小云",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      179,
+      370,
+      92,
+      71
+    ],
+    "note": "",
+    "visible_pixels": 3193
+  },
+  {
+    "file": "sky_sprites/transparent_png/08b_small_cloud_right.png",
+    "raw": "sky_sprites/raw_crops/08b_small_cloud_right.png",
+    "kind": "obstacle",
+    "title": "右侧小云",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      809,
+      370,
+      92,
+      71
+    ],
+    "note": "",
+    "visible_pixels": 3193
+  },
+  {
+    "file": "sky_ui_map_towers/01_sky_map/01_sky_bg.png",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      0,
+      0,
+      1080,
+      720
+    ],
+    "visible_pixels": 469775,
+    "kind": "map"
+  },
+  {
+    "file": "sky_ui_map_towers/01_sky_map/02_cloud_path.png",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      0,
+      0,
+      1080,
+      720
+    ],
+    "visible_pixels": 119502,
+    "kind": "map"
+  },
+  {
+    "file": "sky_ui_map_towers/01_sky_map/03_bg_and_path.png",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      0,
+      0,
+      1080,
+      720
+    ],
+    "visible_pixels": 589277,
+    "kind": "map"
+  },
+  {
+    "file": "sky_ui_map_towers/01_sky_map/04_obstacles.png",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      0,
+      0,
+      1080,
+      720
+    ],
+    "visible_pixels": 61673,
+    "kind": "map"
+  },
+  {
+    "file": "sky_ui_map_towers/01_sky_map/05_remainder.png",
+    "source": "sky_ui_map_towers/04_raw_crops/sky_level1_original.png",
+    "rect": [
+      0,
+      0,
+      1080,
+      720
+    ],
+    "visible_pixels": 126650,
+    "kind": "map"
+  },
+  {
+    "file": "sky_sprites/transparent_png/16_purple_cyclops_star.png",
+    "raw": "sky_sprites/raw_crops/16_purple_cyclops_star.png",
+    "kind": "monster",
+    "title": "紫色独眼星",
+    "source": "menus_and_screens/05_raw_refs/ref_04_about_monsters.jpg",
+    "rect": [
+      402,
+      274,
+      174,
+      186
+    ],
+    "note": "",
+    "visible_pixels": 13342
+  },
+  {
+    "file": "sky_sprites/transparent_png/17_bubble_monster.png",
+    "raw": "sky_sprites/raw_crops/17_bubble_monster.png",
+    "kind": "monster",
+    "title": "气泡小怪",
+    "source": "menus_and_screens/05_raw_refs/ref_04_about_monsters.jpg",
+    "rect": [
+      494,
+      195,
+      190,
+      207
+    ],
+    "note": "左侧及右下被其他怪物遮挡，泡罩内仍是图鉴的原始底色。",
+    "visible_pixels": 20242
+  },
+  {
+    "file": "sky_sprites/transparent_png/18_little_hand_monster.png",
+    "raw": "sky_sprites/raw_crops/18_little_hand_monster.png",
+    "kind": "monster",
+    "title": "小手怪",
+    "source": "menus_and_screens/05_raw_refs/ref_04_about_monsters.jpg",
+    "rect": [
+      568,
+      299,
+      187,
+      170
+    ],
+    "note": "",
+    "visible_pixels": 10950
+  },
+  {
+    "file": "sky_sprites/transparent_png/19_yellow_rascal_monster.png",
+    "raw": "sky_sprites/raw_crops/19_yellow_rascal_monster.png",
+    "kind": "monster",
+    "title": "黄色飞行怪",
+    "source": "menus_and_screens/05_raw_refs/ref_04_about_monsters.jpg",
+    "rect": [
+      795,
+      164,
+      281,
+      165
+    ],
+    "note": "下方被蓝色飞行怪遮挡。",
+    "visible_pixels": 17734
+  },
+  {
+    "file": "sky_sprites/transparent_png/20_blue_bird_monster.png",
+    "raw": "sky_sprites/raw_crops/20_blue_bird_monster.png",
+    "kind": "monster",
+    "title": "蓝色飞行怪",
+    "source": "menus_and_screens/05_raw_refs/ref_04_about_monsters.jpg",
+    "rect": [
+      940,
+      283,
+      204,
+      154
+    ],
+    "note": "",
+    "visible_pixels": 16534
+  },
+  {
+    "file": "sky_sprites/transparent_png/21_green_cat_monster.png",
+    "raw": "sky_sprites/raw_crops/21_green_cat_monster.png",
+    "kind": "monster",
+    "title": "绿色巨怪",
+    "source": "menus_and_screens/05_raw_refs/ref_04_about_monsters.jpg",
+    "rect": [
+      1203,
+      157,
+      383,
+      313
+    ],
+    "note": "",
+    "visible_pixels": 63159
+  },
+  {
+    "file": "jungle_sprites/transparent_png/cover_01_ladybird.png",
+    "raw": "jungle_sprites/raw_crops/cover_01_ladybird.png",
+    "kind": "cover_object",
+    "title": "七星瓢虫",
+    "source": "menus_and_screens/05_raw_refs/ref_08_select_jungle.jpg",
+    "rect": [
+      1170,
+      395,
+      77,
+      80
+    ],
+    "note": "",
+    "visible_pixels": 1915
+  },
+  {
+    "file": "jungle_sprites/transparent_png/cover_02_vine.png",
+    "raw": "jungle_sprites/raw_crops/cover_02_vine.png",
+    "kind": "cover_object",
+    "title": "卷藤",
+    "source": "menus_and_screens/05_raw_refs/ref_08_select_jungle.jpg",
+    "rect": [
+      1154,
+      468,
+      138,
+      96
+    ],
+    "note": "",
+    "visible_pixels": 4196
+  },
+  {
+    "file": "jungle_sprites/transparent_png/cover_03_pirate.png",
+    "raw": "jungle_sprites/raw_crops/cover_03_pirate.png",
+    "kind": "cover_monster",
+    "title": "独眼海盗怪",
+    "source": "menus_and_screens/05_raw_refs/ref_08_select_jungle.jpg",
+    "rect": [
+      888,
+      450,
+      251,
+      205
+    ],
+    "note": "前景木藤遮住了下边缘的一部分。",
+    "visible_pixels": 24356
+  },
+  {
+    "file": "desert_sprites/transparent_png/cover_01_cactus.png",
+    "raw": "desert_sprites/raw_crops/cover_01_cactus.png",
+    "kind": "cover_object",
+    "title": "开花仙人掌",
+    "source": "menus_and_screens/05_raw_refs/ref_09_select_desert.jpg",
+    "rect": [
+      1154,
+      620,
+      130,
+      108
+    ],
+    "note": "底部在书签缝线前截断。",
+    "visible_pixels": 6464
+  },
+  {
+    "file": "desert_sprites/transparent_png/cover_02_mummy.png",
+    "raw": "desert_sprites/raw_crops/cover_02_mummy.png",
+    "kind": "cover_monster",
+    "title": "木乃伊怪",
+    "source": "menus_and_screens/05_raw_refs/ref_09_select_desert.jpg",
+    "rect": [
+      852,
+      544,
+      229,
+      196
+    ],
+    "note": "保留木乃伊被仙人掌及台阶遮住后的可见区域。",
+    "visible_pixels": 22407
+  },
+  {
+    "file": "desert_sprites/transparent_png/cover_03_horns.png",
+    "raw": "desert_sprites/raw_crops/cover_03_horns.png",
+    "kind": "cover_monster",
+    "title": "红角小黑怪",
+    "source": "menus_and_screens/05_raw_refs/ref_09_select_desert.jpg",
+    "rect": [
+      650,
+      466,
+      65,
+      65
+    ],
+    "note": "",
+    "visible_pixels": 1834
+  },
+  {
+    "file": "deepsea_sprites/transparent_png/cover_01_starfish.png",
+    "raw": "deepsea_sprites/raw_crops/cover_01_starfish.png",
+    "kind": "cover_object",
+    "title": "海星",
+    "source": "menus_and_screens/05_raw_refs/ref_10_select_deepsea.jpg",
+    "rect": [
+      1131,
+      516,
+      111,
+      109
+    ],
+    "note": "",
+    "visible_pixels": 2744
+  },
+  {
+    "file": "deepsea_sprites/transparent_png/cover_02_yellow_fish.png",
+    "raw": "deepsea_sprites/raw_crops/cover_02_yellow_fish.png",
+    "kind": "cover_object",
+    "title": "黄色小鱼",
+    "source": "menus_and_screens/05_raw_refs/ref_10_select_deepsea.jpg",
+    "rect": [
+      1047,
+      421,
+      91,
+      65
+    ],
+    "note": "",
+    "visible_pixels": 3078
+  },
+  {
+    "file": "deepsea_sprites/transparent_png/cover_03_orange_fish.png",
+    "raw": "deepsea_sprites/raw_crops/cover_03_orange_fish.png",
+    "kind": "cover_object",
+    "title": "橙色小鱼",
+    "source": "menus_and_screens/05_raw_refs/ref_10_select_deepsea.jpg",
+    "rect": [
+      1181,
+      345,
+      62,
+      43
+    ],
+    "note": "",
+    "visible_pixels": 1038
+  },
+  {
+    "file": "deepsea_sprites/transparent_png/cover_04_hermit_crab.png",
+    "raw": "deepsea_sprites/raw_crops/cover_04_hermit_crab.png",
+    "kind": "cover_monster",
+    "title": "粉壳寄居蟹怪",
+    "source": "menus_and_screens/05_raw_refs/ref_10_select_deepsea.jpg",
+    "rect": [
+      795,
+      418,
+      300,
+      236
+    ],
+    "note": "下边缘受到贝壳和珊瑚遮挡。",
+    "visible_pixels": 31039
+  }
+]

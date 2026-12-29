@@ -17,7 +17,6 @@ extern const uint16_t g_title_bg_pal[256];
 extern const uint8_t  g_title_bg_idx[320u * 240u];
 extern const uint16_t g_bg_sky_pal[256];
 extern const uint8_t  g_bg_sky_idx[320u * 216u];
-extern const uint16_t g_ui_teal_bar[320u * 24u];
 
 extern const Sprite_t g_spr_carrot_hp10_0;
 extern const Sprite_t g_spr_carrot_hp10_1;
@@ -63,5 +62,28 @@ extern const Sprite_t g_spr_ico_bolt;
 extern const Sprite_t g_spr_ico_star;
 extern const Sprite_t g_spr_ico_star9;
 extern const Sprite_t g_spr_ico_hand;
+
+
+/* === THEME_SPRITES_BEGIN === */
+extern const Sprite_t g_spr_obs_j_ladybird;
+extern const Sprite_t g_spr_obs_j_vine;
+extern const Sprite_t g_spr_obs_j_tree;
+extern const Sprite_t g_spr_obs_j_stump;
+extern const Sprite_t g_spr_obs_j_windmill;
+extern const Sprite_t g_spr_obs_d_cactus;
+extern const Sprite_t g_spr_obs_d_chest;
+extern const Sprite_t g_spr_obs_d_redbox;
+extern const Sprite_t g_spr_obs_d_skull;
+extern const Sprite_t g_spr_obs_d_rocks;
+extern const Sprite_t g_spr_obs_s_starfish;
+extern const Sprite_t g_spr_obs_s_yfish;
+extern const Sprite_t g_spr_obs_s_ofish;
+extern const Sprite_t g_spr_obs_s_chest;
+extern const Sprite_t g_spr_obs_s_coral;
+extern const Sprite_t g_spr_mon_j_pirate;
+extern const Sprite_t g_spr_mon_d_mummy;
+extern const Sprite_t g_spr_mon_d_horns;
+extern const Sprite_t g_spr_mon_s_crab;
+/* === THEME_SPRITES_END === */
 
 #endif /* __GAME_ASSETS_H__ */
